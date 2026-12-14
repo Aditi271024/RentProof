@@ -3,6 +3,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "RentProofConsole",
+            "request": "launch",
+            "mainClass": "com.rentproof.RentProofConsole",
+            "projectName": "rentproof-core"
+        },
+        {
+            "type": "java",
             "name": "RentProofServer",
             "request": "launch",
             "mainClass": "com.rentproof.RentProofServer",
