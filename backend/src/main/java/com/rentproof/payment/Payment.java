@@ -1,6 +1,5 @@
 package com.rentproof.payment;
 
-import java.sql.Date;
 import java.sql.Timestamp;
 
 /**

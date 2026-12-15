@@ -40,6 +40,8 @@ public class AuthService {
             "An account with this email already exists. Please login instead.";
 
     public static final class DuplicateAccountException extends IllegalArgumentException {
+        private static final long serialVersionUID = 1L;
+
         public DuplicateAccountException() {
             super(DUPLICATE_ACCOUNT_MESSAGE);
         }
@@ -227,6 +229,32 @@ public class AuthService {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    public Landlord getLandlordById(int landlordId) {
+        if (landlordId <= 0) {
+            return null;
+        }
+        return landlordDAO.getLandlordById(landlordId);
+    }
+
+    public boolean updateProfile(int landlordId, String fullName, String phone) {
+        if (landlordId <= 0) {
+            throw new IllegalArgumentException("Valid landlord ID is required.");
+        }
+        if (fullName == null || fullName.trim().length() < 2) {
+            throw new IllegalArgumentException("Full Name must be at least 2 characters long.");
+        }
+        if (phone == null || !PHONE_PATTERN.matcher(phone.trim()).matches()) {
+            throw new IllegalArgumentException("Phone number must be a valid 10-digit Indian mobile number starting with 6-9.");
+        }
+        Landlord existing = landlordDAO.getLandlordById(landlordId);
+        if (existing == null) {
+            return false;
+        }
+        existing.setFullName(fullName.trim());
+        existing.setPhone(phone.trim());
+        return landlordDAO.updateLandlord(existing);
     }
 
     public static String generateSalt() {

@@ -142,6 +142,28 @@ public class PaymentService {
     }
 
     /**
+     * Retrieves all payments belonging to a specific landlord, ordered chronologically.
+     */
+    public ArrayList<Payment> getPaymentsByLandlord(int landlordId) {
+        if (landlordId <= 0) {
+            return new ArrayList<>();
+        }
+        ArrayList<Payment> list = paymentDAO.getPaymentsByLandlord(landlordId);
+        Collections.sort(list);
+        return list;
+    }
+
+    /**
+     * Searches payments belonging to a landlord by keyword.
+     */
+    public ArrayList<Payment> searchPaymentsByLandlord(int landlordId, String keyword) {
+        if (landlordId <= 0) {
+            return new ArrayList<>();
+        }
+        return paymentDAO.searchPaymentsByLandlord(landlordId, keyword);
+    }
+
+    /**
      * Retrieves a single payment record by ID.
      */
     public Payment getPaymentById(int paymentId) {

@@ -8,7 +8,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
-import java.util.List;
 
 /**
  * PropertyDAO handles Data Access Object operations for the 'properties' table.
@@ -236,14 +235,6 @@ public class PropertyDAO {
         }
     }
 
-    /**
-     * Deletes a property record by ID.
-     * Enforces safety: prevents deletion if foreign keys (e.g. active rooms,
-     * tenants) are attached.
-     * 
-     * @param propertyId property to delete
-     * @return true if deleted, false if deletion blocked or record not found
-     */
     /**
      * Deletes a property record by ID within a database transaction.
      * Enforces safety: prevents deletion if active tenants, payments, or occupied rooms exist.

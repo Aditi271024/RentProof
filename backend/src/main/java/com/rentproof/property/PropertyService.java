@@ -230,13 +230,25 @@ public class PropertyService {
         return list;
     }
 
-    /**
-     * Fetches a single property by ID with ownership verification.
-     * 
-     * @param propertyId target property ID
-     * @param landlordId requesting landlord ID
-     * @return Property if found and authorized, or null
-     */
+    public ArrayList<Property> searchPropertiesByLandlord(int landlordId, String keyword) {
+        ArrayList<Property> owned = getPropertiesByLandlord(landlordId);
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return owned;
+        }
+        String needle = keyword.trim().toLowerCase();
+        ArrayList<Property> matches = new ArrayList<>();
+        for (int i = 0; i < owned.size(); i++) {
+            Property p = owned.get(i);
+            if ((p.getPropertyName() != null && p.getPropertyName().toLowerCase().contains(needle))
+                    || (p.getPropertyType() != null && p.getPropertyType().toLowerCase().contains(needle))
+                    || (p.getAddress() != null && p.getAddress().toLowerCase().contains(needle))
+                    || (p.getCity() != null && p.getCity().toLowerCase().contains(needle))) {
+                matches.add(p);
+            }
+        }
+        return matches;
+    }
+
     /**
      * Fetches a single property by ID without restricting to a specific landlord.
      */
@@ -279,11 +291,16 @@ public class PropertyService {
             throw new IllegalArgumentException("Valid Property ID is required for a room.");
         }
         validateRoomFields(room);
-        if (room.getRoomStatus() != null && !room.getRoomStatus().trim().isEmpty()
-                && !"Vacant".equalsIgnoreCase(room.getRoomStatus().trim())) {
-            throw new IllegalArgumentException("New rooms must start as Vacant.");
+        String requestedStatus = room.getRoomStatus();
+        if (requestedStatus == null || requestedStatus.trim().isEmpty()) {
+            room.setRoomStatus("Vacant");
+        } else {
+            String normalized = normalizeRoomStatus(requestedStatus);
+            if ("Occupied".equals(normalized)) {
+                throw new IllegalArgumentException("New rooms cannot start as Occupied. Choose Vacant or Maintenance.");
+            }
+            room.setRoomStatus(normalized);
         }
-        room.setRoomStatus("Vacant");
         return roomDAO.addRoom(room);
     }
 

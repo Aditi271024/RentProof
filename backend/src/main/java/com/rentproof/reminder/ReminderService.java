@@ -51,11 +51,13 @@ public class ReminderService {
     // Allowed reminder statuses
     public static final String STATUS_PENDING = "Pending";
     public static final String STATUS_COMPLETED = "Completed";
+    public static final String STATUS_RESOLVED = "Resolved";
     public static final String STATUS_SENT = "Sent";
 
     private static final String[] VALID_STATUSES = {
         STATUS_PENDING,
         STATUS_COMPLETED,
+        STATUS_RESOLVED,
         STATUS_SENT
     };
 

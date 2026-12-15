@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 # ============================================================
-# RentProof - Compile and Run Verification Suites (macOS / Linux)
+# RentProof - Compile and Run Console Application (macOS / Linux)
 # ============================================================
 
 set -e
 
 mkdir -p bin
 
-# Find Java compiler
 JAVAC_CMD="javac"
 JAVA_CMD="java"
 
@@ -17,7 +16,7 @@ if [ -n "$JAVA_HOME" ] && [ -x "$JAVA_HOME/bin/javac" ]; then
 fi
 
 echo "============================================================"
-echo "  Compiling RentProof Core Java & JDBC Backend"
+echo "  Compiling RentProof Console Application (Java & JDBC)"
 echo "============================================================"
 
 $JAVAC_CMD --release 17 -d bin -cp ".:lib/*:backend/src/main/resources" \
@@ -28,12 +27,11 @@ $JAVAC_CMD --release 17 -d bin -cp ".:lib/*:backend/src/main/resources" \
     backend/src/main/java/com/rentproof/payment/*.java \
     backend/src/main/java/com/rentproof/reminder/*.java \
     backend/src/main/java/com/rentproof/dashboard/*.java \
-    backend/src/main/java/com/rentproof/auth/*.java \
     backend/src/main/java/com/rentproof/*.java
 
-echo "[SUCCESS] Backend compiled successfully into bin/ folder!"
+echo "[SUCCESS] Application compiled successfully into bin/ folder!"
 echo ""
-echo "Running Shweta's Tenant Module Verification Suite..."
+echo "Starting RentProof Console..."
 echo ""
 
-$JAVA_CMD -ea -cp "bin:lib/*:backend/src/main/resources" com.rentproof.TenantDemo
+$JAVA_CMD -cp "bin:lib/*:backend/src/main/resources" com.rentproof.RentProofConsole

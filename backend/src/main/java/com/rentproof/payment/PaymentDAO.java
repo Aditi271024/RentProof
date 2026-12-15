@@ -110,6 +110,78 @@ public class PaymentDAO {
     }
 
     /**
+     * Retrieves all payment records for properties owned by a specific landlord.
+     */
+    public ArrayList<Payment> getPaymentsByLandlord(int landlordId) {
+        ArrayList<Payment> list = new ArrayList<>();
+        String sql = "SELECT p.payment_id, p.tenant_id, p.property_id, p.room_id, p.amount, " +
+                     "p.payment_date, p.payment_month, p.payment_mode, p.transaction_ref, " +
+                     "p.payment_status, p.remarks, p.created_at, " +
+                     "t.full_name AS tenant_name, pr.property_name, r.room_number " +
+                     "FROM payments p " +
+                     "JOIN properties pr ON p.property_id = pr.property_id " +
+                     "LEFT JOIN tenants t ON p.tenant_id = t.tenant_id " +
+                     "LEFT JOIN rooms r ON p.room_id = r.room_id " +
+                     "WHERE pr.landlord_id = ? " +
+                     "ORDER BY p.payment_date DESC, p.payment_id DESC";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, landlordId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRowToPaymentWithDetails(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not retrieve landlord payments from the database.", e);
+        }
+        return list;
+    }
+
+    /**
+     * Searches payments owned by a landlord by tenant name, property name, month, status, or reference.
+     */
+    public ArrayList<Payment> searchPaymentsByLandlord(int landlordId, String keyword) {
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return getPaymentsByLandlord(landlordId);
+        }
+        ArrayList<Payment> list = new ArrayList<>();
+        String sql = "SELECT p.payment_id, p.tenant_id, p.property_id, p.room_id, p.amount, " +
+                     "p.payment_date, p.payment_month, p.payment_mode, p.transaction_ref, " +
+                     "p.payment_status, p.remarks, p.created_at, " +
+                     "t.full_name AS tenant_name, pr.property_name, r.room_number " +
+                     "FROM payments p " +
+                     "JOIN properties pr ON p.property_id = pr.property_id " +
+                     "LEFT JOIN tenants t ON p.tenant_id = t.tenant_id " +
+                     "LEFT JOIN rooms r ON p.room_id = r.room_id " +
+                     "WHERE pr.landlord_id = ? " +
+                     "AND (LOWER(COALESCE(t.full_name, '')) LIKE ? OR LOWER(pr.property_name) LIKE ? " +
+                     "OR LOWER(p.payment_month) LIKE ? OR LOWER(p.payment_status) LIKE ? " +
+                     "OR LOWER(COALESCE(p.transaction_ref, '')) LIKE ?) " +
+                     "ORDER BY p.payment_date DESC, p.payment_id DESC";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            String pattern = "%" + keyword.trim().toLowerCase() + "%";
+            pstmt.setInt(1, landlordId);
+            for (int i = 2; i <= 6; i++) {
+                pstmt.setString(i, pattern);
+            }
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRowToPaymentWithDetails(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not search landlord payment records.", e);
+        }
+        return list;
+    }
+
+    /**
      * Retrieves a single payment record by its primary key ID.
      * 
      * @param paymentId the ID of the payment to retrieve

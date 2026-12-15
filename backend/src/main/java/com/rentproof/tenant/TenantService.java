@@ -313,6 +313,38 @@ public class TenantService {
     }
 
     /**
+     * Retrieves all tenants belonging to a landlord's properties.
+     */
+    public ArrayList<Tenant> getTenantsByLandlord(int landlordId) {
+        if (landlordId <= 0) {
+            return new ArrayList<>();
+        }
+        return tenantDAO.getTenantsByLandlord(landlordId);
+    }
+
+    /**
+     * Searches a landlord's tenants by name, phone, or email.
+     */
+    public ArrayList<Tenant> searchTenantsByLandlord(int landlordId, String query) {
+        ArrayList<Tenant> owned = getTenantsByLandlord(landlordId);
+        if (query == null || query.trim().isEmpty()) {
+            return owned;
+        }
+        String lowerQuery = query.trim().toLowerCase();
+        ArrayList<Tenant> results = new ArrayList<>();
+        for (int i = 0; i < owned.size(); i++) {
+            Tenant t = owned.get(i);
+            boolean nameMatch = t.getFullName() != null && t.getFullName().toLowerCase().contains(lowerQuery);
+            boolean phoneMatch = t.getPhone() != null && t.getPhone().contains(lowerQuery);
+            boolean emailMatch = t.getEmail() != null && t.getEmail().toLowerCase().contains(lowerQuery);
+            if (nameMatch || phoneMatch || emailMatch) {
+                results.add(t);
+            }
+        }
+        return results;
+    }
+
+    /**
      * Filters tenants by status ('Active', 'Moved Out', 'Pending') using standard Java for-loop.
      * Demonstrates Collections traversal without Stream API (Syllabus Lecture 16-22 limit).
      * 

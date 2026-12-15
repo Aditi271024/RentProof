@@ -534,6 +534,41 @@ public class TenantDAO {
     }
 
     /**
+     * Retrieves all tenants residing in properties owned by a specific landlord.
+     *
+     * @param landlordId landlord ID
+     * @return ArrayList of Tenant objects
+     */
+    public ArrayList<Tenant> getTenantsByLandlord(int landlordId) {
+        ArrayList<Tenant> list = new ArrayList<>();
+        String sql = "SELECT t.tenant_id, t.property_id, t.room_id, t.full_name, t.email, t.phone, " +
+                "t.emergency_contact, t.permanent_address, t.id_proof_number, t.move_in_date, t.move_out_date, " +
+                "t.security_deposit, t.tenant_status, t.created_at, " +
+                "p.property_name, r.room_number, COALESCE(NULLIF(t.monthly_rent, 0), " +
+                "NULLIF(r.monthly_rent, 0), p.monthly_rent) AS monthly_rent " +
+                "FROM tenants t " +
+                "JOIN properties p ON t.property_id = p.property_id " +
+                "LEFT JOIN rooms r ON t.room_id = r.room_id " +
+                "WHERE p.landlord_id = ? " +
+                "ORDER BY t.full_name ASC";
+
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, landlordId);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRowToTenant(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not retrieve tenants for the landlord.", e);
+        }
+        return list;
+    }
+
+    /**
      * Checks if a room has 'Vacant' status.
      * 
      * @param roomId room ID to verify

@@ -236,7 +236,7 @@ public class DashboardDAO {
                      "FROM reminders r " +
                      "LEFT JOIN tenants t ON r.tenant_id = t.tenant_id " +
                      "WHERE r.landlord_id = ? AND r.due_date >= CURRENT_DATE " +
-                     "AND r.reminder_status <> 'Completed' " +
+                     "AND r.reminder_status NOT IN ('Completed', 'Resolved') " +
                      "ORDER BY r.due_date ASC LIMIT ?";
 
         try (Connection conn = DBConnection.getConnection();
