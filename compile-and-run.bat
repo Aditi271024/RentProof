@@ -7,7 +7,13 @@ if not exist bin mkdir bin
 
 if exist sources.txt del sources.txt
 
-for /r backend\src\main\java %%F in (*.java) do echo "%%F" >> sources.txt
+setlocal enabledelayedexpansion
+for /r backend\src\main\java %%F in (*.java) do (
+    set "FILE_PATH=%%F"
+    set "FILE_PATH=!FILE_PATH:\=/!"
+    echo "!FILE_PATH!" >> sources.txt
+)
+endlocal
 
 javac --release 17 -d bin -cp ".;lib/*;backend/src/main/resources" @sources.txt
 set COMPILE_STATUS=%ERRORLEVEL%
