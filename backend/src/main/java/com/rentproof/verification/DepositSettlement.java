@@ -59,7 +59,7 @@ public class DepositSettlement {
     /**
      * Recomputes total deduction, refundable amount, and excess balance due if deductions exceed deposit.
      */
-    public void recalculateTotals() {
+    public final void recalculateTotals() {
         this.totalDeductionAmount = Math.max(0.0, damageDeductionAmount) + Math.max(0.0, additionalDeductionAmount);
         double net = securityDepositAmount - totalDeductionAmount;
         if (net >= 0) {

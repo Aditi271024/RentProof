@@ -43,7 +43,7 @@ public class PhotoFileManager {
     /**
      * Ensures the base photos directory exists.
      */
-    public void ensureDirectoryExists(File directory) {
+    public final void ensureDirectoryExists(File directory) {
         if (directory != null && !directory.exists()) {
             boolean created = directory.mkdirs();
             if (!created && !directory.exists()) {

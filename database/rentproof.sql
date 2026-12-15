@@ -106,8 +106,9 @@ CREATE INDEX idx_rooms_status ON rooms(room_status);
 -- ==============================================================================
 CREATE TABLE IF NOT EXISTS tenants (
     tenant_id INT AUTO_INCREMENT PRIMARY KEY,
-    property_id INT NOT NULL,
-    room_id INT NOT NULL,
+    landlord_id INT NULL,
+    property_id INT NULL,
+    room_id INT NULL,
     full_name VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL,
     phone VARCHAR(20) NOT NULL,
@@ -115,11 +116,16 @@ CREATE TABLE IF NOT EXISTS tenants (
     emergency_contact VARCHAR(20),
     permanent_address VARCHAR(255) NULL,
     id_proof_number VARCHAR(50),
-    move_in_date DATE NOT NULL,
+    move_in_date DATE NULL,
     move_out_date DATE NULL,
     security_deposit DECIMAL(10, 2) DEFAULT 0.00,
     tenant_status VARCHAR(20) NOT NULL DEFAULT 'Active', -- 'Active', 'Moved Out', 'Pending'
+    connection_status VARCHAR(20) NOT NULL DEFAULT 'PENDING', -- 'PENDING', 'ACTIVE'
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_tenants_landlord
+        FOREIGN KEY (landlord_id) REFERENCES landlords(landlord_id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
     CONSTRAINT fk_tenants_property 
         FOREIGN KEY (property_id) REFERENCES properties(property_id)
         ON DELETE RESTRICT 
@@ -130,9 +136,11 @@ CREATE TABLE IF NOT EXISTS tenants (
         ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE INDEX idx_tenants_landlord ON tenants(landlord_id);
 CREATE INDEX idx_tenants_property ON tenants(property_id);
 CREATE INDEX idx_tenants_room ON tenants(room_id);
 CREATE INDEX idx_tenants_status ON tenants(tenant_status);
+CREATE INDEX idx_tenants_connection_status ON tenants(connection_status);
 
 
 -- ==============================================================================
@@ -205,6 +213,211 @@ CREATE TABLE IF NOT EXISTS reminders (
 CREATE INDEX idx_reminders_landlord ON reminders(landlord_id);
 CREATE INDEX idx_reminders_tenant ON reminders(tenant_id);
 CREATE INDEX idx_reminders_status ON reminders(reminder_status);
+
+
+-- ==============================================================================
+-- WORKFLOW TABLES: CONNECTION REQUESTS, MAINTENANCE COMPLAINTS, RENTAL AGREEMENTS
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS connection_requests (
+    request_id INT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NOT NULL,
+    landlord_id INT NOT NULL,
+    property_id INT NOT NULL,
+    room_id INT NOT NULL,
+    request_date DATE NOT NULL,
+    request_status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    remarks TEXT NULL,
+    processed_at TIMESTAMP NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_conn_req_tenant FOREIGN KEY (tenant_id)
+        REFERENCES tenants(tenant_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_conn_req_landlord FOREIGN KEY (landlord_id)
+        REFERENCES landlords(landlord_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_conn_req_property FOREIGN KEY (property_id)
+        REFERENCES properties(property_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_conn_req_room FOREIGN KEY (room_id)
+        REFERENCES rooms(room_id) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE INDEX idx_conn_req_landlord_status ON connection_requests(landlord_id, request_status);
+CREATE INDEX idx_conn_req_tenant ON connection_requests(tenant_id);
+CREATE INDEX idx_conn_req_room ON connection_requests(room_id);
+
+CREATE TABLE IF NOT EXISTS maintenance_complaints (
+    complaint_id INT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NOT NULL,
+    landlord_id INT NOT NULL,
+    property_id INT NOT NULL,
+    room_id INT NOT NULL,
+    category VARCHAR(50) NOT NULL,
+    description TEXT NOT NULL,
+    submission_date DATE NOT NULL,
+    complaint_status VARCHAR(20) NOT NULL DEFAULT 'Pending',
+    resolution_notes TEXT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_complaints_tenant FOREIGN KEY (tenant_id)
+        REFERENCES tenants(tenant_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_complaints_landlord FOREIGN KEY (landlord_id)
+        REFERENCES landlords(landlord_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_complaints_property FOREIGN KEY (property_id)
+        REFERENCES properties(property_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_complaints_room FOREIGN KEY (room_id)
+        REFERENCES rooms(room_id) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE INDEX idx_complaints_landlord_status ON maintenance_complaints(landlord_id, complaint_status);
+CREATE INDEX idx_complaints_tenant ON maintenance_complaints(tenant_id);
+
+CREATE TABLE IF NOT EXISTS rental_agreements (
+    agreement_id INT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NOT NULL,
+    landlord_id INT NOT NULL,
+    property_id INT NOT NULL,
+    room_id INT NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    monthly_rent DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    security_deposit DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    agreement_status VARCHAR(20) NOT NULL DEFAULT 'Active',
+    terms_summary TEXT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_agreements_tenant FOREIGN KEY (tenant_id)
+        REFERENCES tenants(tenant_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_agreements_landlord FOREIGN KEY (landlord_id)
+        REFERENCES landlords(landlord_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_agreements_property FOREIGN KEY (property_id)
+        REFERENCES properties(property_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_agreements_room FOREIGN KEY (room_id)
+        REFERENCES rooms(room_id) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE INDEX idx_agreements_landlord ON rental_agreements(landlord_id);
+CREATE INDEX idx_agreements_tenant ON rental_agreements(tenant_id);
+CREATE INDEX idx_agreements_room_status ON rental_agreements(room_id, agreement_status);
+
+
+-- ==============================================================================
+-- ROOM VERIFICATION, DAMAGE REPORTING, DISPUTES & DEPOSIT SETTLEMENT TABLES
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS room_inspections (
+    inspection_id INT AUTO_INCREMENT PRIMARY KEY,
+    room_id INT NOT NULL,
+    tenant_id INT NULL,
+    landlord_id INT NULL,
+    inspection_type VARCHAR(20) NOT NULL,
+    inspection_date DATE NOT NULL,
+    tenant_confirmed BOOLEAN NOT NULL DEFAULT FALSE,
+    tenant_confirmed_at TIMESTAMP NULL,
+    overall_remarks TEXT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_inspections_room FOREIGN KEY (room_id)
+        REFERENCES rooms(room_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_inspections_tenant FOREIGN KEY (tenant_id)
+        REFERENCES tenants(tenant_id) ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT fk_inspections_landlord FOREIGN KEY (landlord_id)
+        REFERENCES landlords(landlord_id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE INDEX idx_inspections_room_type ON room_inspections(room_id, inspection_type);
+CREATE INDEX idx_inspections_tenant ON room_inspections(tenant_id);
+
+CREATE TABLE IF NOT EXISTS inspection_photos (
+    photo_id INT AUTO_INCREMENT PRIMARY KEY,
+    inspection_id INT NOT NULL,
+    room_id INT NOT NULL,
+    inspection_type VARCHAR(20) NOT NULL,
+    file_name VARCHAR(255) NOT NULL,
+    stored_file_path VARCHAR(500) NOT NULL,
+    original_file_name VARCHAR(255) NULL,
+    file_size_bytes BIGINT NOT NULL DEFAULT 0,
+    captured_date DATE NOT NULL,
+    caption VARCHAR(255) NULL,
+    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_photos_inspection FOREIGN KEY (inspection_id)
+        REFERENCES room_inspections(inspection_id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_photos_room FOREIGN KEY (room_id)
+        REFERENCES rooms(room_id) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE INDEX idx_photos_room_type ON inspection_photos(room_id, inspection_type);
+CREATE INDEX idx_photos_inspection ON inspection_photos(inspection_id);
+
+CREATE TABLE IF NOT EXISTS damage_reports (
+    damage_id INT AUTO_INCREMENT PRIMARY KEY,
+    inspection_id INT NOT NULL,
+    room_id INT NOT NULL,
+    tenant_id INT NULL,
+    damage_description TEXT NOT NULL,
+    estimated_repair_cost DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    inspection_date DATE NOT NULL,
+    severity VARCHAR(20) NOT NULL DEFAULT 'Minor',
+    report_details TEXT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_damage_inspection FOREIGN KEY (inspection_id)
+        REFERENCES room_inspections(inspection_id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_damage_room FOREIGN KEY (room_id)
+        REFERENCES rooms(room_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_damage_tenant FOREIGN KEY (tenant_id)
+        REFERENCES tenants(tenant_id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE INDEX idx_damage_room ON damage_reports(room_id);
+CREATE INDEX idx_damage_inspection ON damage_reports(inspection_id);
+
+CREATE TABLE IF NOT EXISTS tenant_disputes (
+    dispute_id INT AUTO_INCREMENT PRIMARY KEY,
+    damage_id INT NOT NULL,
+    inspection_id INT NOT NULL,
+    room_id INT NOT NULL,
+    tenant_id INT NOT NULL,
+    dispute_reason TEXT NOT NULL,
+    proposed_cost_adjustment DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    dispute_status VARCHAR(30) NOT NULL DEFAULT 'Open',
+    resolution_notes TEXT NULL,
+    raised_date DATE NOT NULL,
+    resolved_date DATE NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_dispute_damage FOREIGN KEY (damage_id)
+        REFERENCES damage_reports(damage_id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_dispute_inspection FOREIGN KEY (inspection_id)
+        REFERENCES room_inspections(inspection_id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_dispute_room FOREIGN KEY (room_id)
+        REFERENCES rooms(room_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_dispute_tenant FOREIGN KEY (tenant_id)
+        REFERENCES tenants(tenant_id) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE INDEX idx_disputes_room ON tenant_disputes(room_id);
+CREATE INDEX idx_disputes_status ON tenant_disputes(dispute_status);
+
+CREATE TABLE IF NOT EXISTS deposit_settlements (
+    settlement_id INT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id INT NOT NULL,
+    room_id INT NOT NULL,
+    inspection_id INT NULL,
+    security_deposit_amount DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    damage_deduction_amount DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    additional_deduction_amount DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    total_deduction_amount DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    refund_amount DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    balance_due_from_tenant DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    deduction_reason TEXT NULL,
+    settlement_details TEXT NULL,
+    refund_status VARCHAR(30) NOT NULL DEFAULT 'Pending',
+    settlement_date DATE NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_settlement_tenant FOREIGN KEY (tenant_id)
+        REFERENCES tenants(tenant_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_settlement_room FOREIGN KEY (room_id)
+        REFERENCES rooms(room_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_settlement_inspection FOREIGN KEY (inspection_id)
+        REFERENCES room_inspections(inspection_id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE INDEX idx_settlements_tenant ON deposit_settlements(tenant_id);
+CREATE INDEX idx_settlements_room ON deposit_settlements(room_id);
+CREATE INDEX idx_settlements_status ON deposit_settlements(refund_status);
 
 
 -- ==============================================================================

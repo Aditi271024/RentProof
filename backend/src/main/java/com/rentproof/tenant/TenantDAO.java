@@ -36,10 +36,11 @@ public class TenantDAO {
      * @throws SQLException on database error
      */
     public int addTenant(Tenant tenant) throws SQLException {
-        String insertSql = "INSERT INTO tenants (property_id, room_id, full_name, email, phone, "
+        String insertSql = "INSERT INTO tenants (landlord_id, property_id, room_id, full_name, email, phone, "
                          + "emergency_contact, permanent_address, id_proof_number, move_in_date, "
-                         + "monthly_rent, security_deposit, tenant_status) "
-                         + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                         + "monthly_rent, security_deposit, tenant_status, connection_status) "
+                         + "VALUES ((SELECT landlord_id FROM properties WHERE property_id = ?), "
+                         + "?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         String updateRoomSql = "UPDATE rooms SET room_status = 'Occupied' "
                              + "WHERE room_id = ? AND room_status = 'Vacant'";
@@ -53,19 +54,25 @@ public class TenantDAO {
             conn = DBConnection.getConnection();
             conn.setAutoCommit(false); // Begin transaction to guarantee atomicity
 
+            String tenantStatus = tenant.getTenantStatus() != null ? tenant.getTenantStatus() : "Active";
+            String connStatus = ("Active".equalsIgnoreCase(tenantStatus) || "Pending".equalsIgnoreCase(tenantStatus))
+                    ? "ACTIVE" : "PENDING";
+
             pstmt = conn.prepareStatement(insertSql, Statement.RETURN_GENERATED_KEYS);
             pstmt.setInt(1, tenant.getPropertyId());
-            pstmt.setInt(2, tenant.getRoomId());
-            pstmt.setString(3, tenant.getFullName().trim());
-            pstmt.setString(4, tenant.getEmail().trim());
-            pstmt.setString(5, tenant.getPhone().trim());
-            pstmt.setString(6, tenant.getEmergencyContact() != null ? tenant.getEmergencyContact().trim() : null);
-            pstmt.setString(7, tenant.getPermanentAddress() != null ? tenant.getPermanentAddress().trim() : null);
-            pstmt.setString(8, tenant.getIdProofNumber() != null ? tenant.getIdProofNumber().trim() : null);
-            pstmt.setDate(9, tenant.getMoveInDate());
-            pstmt.setDouble(10, tenant.getMonthlyRent());
-            pstmt.setDouble(11, tenant.getSecurityDeposit());
-            pstmt.setString(12, tenant.getTenantStatus() != null ? tenant.getTenantStatus() : "Active");
+            pstmt.setInt(2, tenant.getPropertyId());
+            pstmt.setInt(3, tenant.getRoomId());
+            pstmt.setString(4, tenant.getFullName().trim());
+            pstmt.setString(5, tenant.getEmail().trim());
+            pstmt.setString(6, tenant.getPhone().trim());
+            pstmt.setString(7, tenant.getEmergencyContact() != null ? tenant.getEmergencyContact().trim() : null);
+            pstmt.setString(8, tenant.getPermanentAddress() != null ? tenant.getPermanentAddress().trim() : null);
+            pstmt.setString(9, tenant.getIdProofNumber() != null ? tenant.getIdProofNumber().trim() : null);
+            pstmt.setDate(10, tenant.getMoveInDate());
+            pstmt.setDouble(11, tenant.getMonthlyRent());
+            pstmt.setDouble(12, tenant.getSecurityDeposit());
+            pstmt.setString(13, tenantStatus);
+            pstmt.setString(14, connStatus);
 
             int affectedRows = pstmt.executeUpdate();
             int generatedId = -1;
@@ -419,8 +426,9 @@ public class TenantDAO {
             return false;
         }
 
-        String assignSql = "UPDATE tenants SET property_id = ?, room_id = ?, monthly_rent = ?, move_in_date = ?, " +
-                           "tenant_status = 'Active' WHERE tenant_id = ?";
+        String assignSql = "UPDATE tenants SET landlord_id = (SELECT landlord_id FROM properties WHERE property_id = ?), "
+                         + "property_id = ?, room_id = ?, monthly_rent = ?, move_in_date = ?, "
+                         + "tenant_status = 'Active', connection_status = 'ACTIVE' WHERE tenant_id = ?";
         String occupyNewRoomSql = "UPDATE rooms SET room_status = 'Occupied' "
                                 + "WHERE room_id = ? AND room_status = 'Vacant'";
         String freeOldRoomSql = "UPDATE rooms SET room_status = 'Vacant' WHERE room_id = ? "
@@ -447,10 +455,11 @@ public class TenantDAO {
 
             assignStmt = conn.prepareStatement(assignSql);
             assignStmt.setInt(1, propertyId);
-            assignStmt.setInt(2, roomId);
-            assignStmt.setDouble(3, monthlyRent);
-            assignStmt.setDate(4, moveInDate != null ? moveInDate : new Date(System.currentTimeMillis()));
-            assignStmt.setInt(5, tenantId);
+            assignStmt.setInt(2, propertyId);
+            assignStmt.setInt(3, roomId);
+            assignStmt.setDouble(4, monthlyRent);
+            assignStmt.setDate(5, moveInDate != null ? moveInDate : new Date(System.currentTimeMillis()));
+            assignStmt.setInt(6, tenantId);
             if (assignStmt.executeUpdate() != 1) {
                 conn.rollback();
                 return false;
@@ -548,15 +557,16 @@ public class TenantDAO {
                 "p.property_name, r.room_number, COALESCE(NULLIF(t.monthly_rent, 0), " +
                 "NULLIF(r.monthly_rent, 0), p.monthly_rent) AS monthly_rent " +
                 "FROM tenants t " +
-                "JOIN properties p ON t.property_id = p.property_id " +
+                "LEFT JOIN properties p ON t.property_id = p.property_id " +
                 "LEFT JOIN rooms r ON t.room_id = r.room_id " +
-                "WHERE p.landlord_id = ? " +
+                "WHERE (p.landlord_id = ? OR t.landlord_id = ?) " +
                 "ORDER BY t.full_name ASC";
 
         try (Connection conn = DBConnection.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, landlordId);
+            pstmt.setInt(2, landlordId);
 
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
