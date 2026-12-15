@@ -15,6 +15,7 @@ import com.rentproof.database.DBConnection;
 import com.rentproof.database.DatabaseInitializer;
 import com.rentproof.landlord.AuthService;
 import com.rentproof.landlord.Landlord;
+import com.rentproof.marketplace.TenantPortalConsole;
 import com.rentproof.payment.Payment;
 import com.rentproof.payment.PaymentService;
 import com.rentproof.property.Property;
@@ -132,22 +133,24 @@ public class RentProofConsole {
     private static boolean showGuestMenu() {
         printHeader();
         System.out.println("MAIN MENU");
-        System.out.println("  1. Login");
-        System.out.println("  2. Register");
-        System.out.println("  3. Exit");
+        System.out.println("  1. Landlord Login");
+        System.out.println("  2. Landlord Register");
+        System.out.println("  3. Tenant Portal (Marketplace & Dashboard)");
+        System.out.println("  4. Exit");
         System.out.println("========================================");
 
         int choice = readInt("Select an option: ");
         switch (choice) {
             case 1 -> executeOperation(RentProofConsole::loginLandlord);
             case 2 -> executeOperation(RentProofConsole::registerLandlord);
-            case 3 -> {
+            case 3 -> new TenantPortalConsole(SCANNER).runInteractiveLoginAndMenu();
+            case 4 -> {
                 System.out.println("Thank you for using RentProof.");
                 return false;
             }
             default -> {
                 if (!inputClosed) {
-                    System.out.println("Choose a number from 1 to 3.");
+                    System.out.println("Choose a number from 1 to 4.");
                     pause();
                 }
             }
