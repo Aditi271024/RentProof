@@ -19,15 +19,7 @@ echo "============================================================"
 echo "  Compiling RentProof Console Application (Java & JDBC)"
 echo "============================================================"
 
-$JAVAC_CMD --release 17 -d bin -cp ".:lib/*:backend/src/main/resources" \
-    backend/src/main/java/com/rentproof/database/*.java \
-    backend/src/main/java/com/rentproof/landlord/*.java \
-    backend/src/main/java/com/rentproof/property/*.java \
-    backend/src/main/java/com/rentproof/tenant/*.java \
-    backend/src/main/java/com/rentproof/payment/*.java \
-    backend/src/main/java/com/rentproof/reminder/*.java \
-    backend/src/main/java/com/rentproof/dashboard/*.java \
-    backend/src/main/java/com/rentproof/*.java
+$JAVAC_CMD --release 17 -d bin -cp ".:lib/*:backend/src/main/resources" $(find backend/src/main/java -name "*.java" | sort)
 
 echo "[SUCCESS] Application compiled successfully into bin/ folder!"
 echo ""
