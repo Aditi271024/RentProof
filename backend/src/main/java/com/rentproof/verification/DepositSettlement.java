@@ -1,5 +1,7 @@
 package com.rentproof.verification;
 
+import com.rentproof.util.DisplayIdFormatter;
+
 import java.sql.Date;
 import java.sql.Timestamp;
 
@@ -210,7 +212,10 @@ public class DepositSettlement {
     @Override
     public String toString() {
         return String.format(
-                "DepositSettlement{id=%d, tenantId=%d, roomId=%d, deposit=Rs.%.2f, deduction=Rs.%.2f, refund=Rs.%.2f, status='%s'}",
-                settlementId, tenantId, roomId, securityDepositAmount, totalDeductionAmount, refundAmount, refundStatus);
+                "%s | Tenant %s | Room %s | Deposit: Rs.%.2f | Deduction: Rs.%.2f | Refund: Rs.%.2f | Status: %s",
+                DisplayIdFormatter.formatDepositSettlementId(settlementId),
+                DisplayIdFormatter.formatTenantId(tenantId),
+                DisplayIdFormatter.formatRoomId(roomId),
+                securityDepositAmount, totalDeductionAmount, refundAmount, refundStatus);
     }
 }

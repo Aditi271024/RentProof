@@ -25,6 +25,8 @@ import com.rentproof.reminder.Reminder;
 import com.rentproof.reminder.ReminderService;
 import com.rentproof.tenant.Tenant;
 import com.rentproof.tenant.TenantService;
+import com.rentproof.util.ConsoleUI;
+import com.rentproof.util.DisplayIdFormatter;
 import com.rentproof.verification.DamageReport;
 import com.rentproof.verification.DepositSettlement;
 import com.rentproof.verification.InspectionPhoto;
@@ -131,32 +133,25 @@ public class RentProofConsole {
     }
 
     private static boolean showGuestMenu() {
+        ConsoleUI.printHeader("RENTPROOF RENTAL PROPERTY MANAGEMENT SYSTEM");
+        ConsoleUI.printSectionTitle("MAIN MENU");
         System.out.println();
-        System.out.println("========================================");
-        System.out.println("             WELCOME TO RENTPROOF");
-        System.out.println("       Rental Property Management System");
-        System.out.println("========================================");
-        System.out.println();
-        System.out.println("                MAIN MENU");
-        System.out.println();
-        System.out.println("        1. Landlord");
-        System.out.println("        2. Tenant");
-        System.out.println("        3. Exit");
-        System.out.println();
-        System.out.println("========================================");
-        System.out.println();
+        ConsoleUI.printMenuOption(1, "Landlord Portal");
+        ConsoleUI.printMenuOption(2, "Tenant Portal");
+        ConsoleUI.printMenuOption(3, "Exit");
+        ConsoleUI.printFooter();
 
         int choice = readInt("Enter your choice: ");
         switch (choice) {
             case 1 -> showLandlordPortalMenu();
             case 2 -> new TenantPortalConsole(SCANNER).runInteractiveLoginAndMenu();
             case 3 -> {
-                System.out.println("Thank you for using RentProof.");
+                ConsoleUI.printSuccess("Thank you for using RentProof.");
                 return false;
             }
             default -> {
                 if (!inputClosed) {
-                    System.out.println("Invalid choice. Please enter 1, 2, or 3.");
+                    ConsoleUI.printError("Invalid choice. Please enter 1, 2, or 3.");
                     pause();
                 }
             }
@@ -166,17 +161,12 @@ public class RentProofConsole {
 
     private static void showLandlordPortalMenu() {
         while (!inputClosed && currentLandlord == null) {
+            ConsoleUI.printHeader("LANDLORD PORTAL");
             System.out.println();
-            System.out.println("========================================");
-            System.out.println("          LANDLORD PORTAL");
-            System.out.println("========================================");
-            System.out.println();
-            System.out.println("1. Login");
-            System.out.println("2. Register");
-            System.out.println("3. Back to Main Menu");
-            System.out.println();
-            System.out.println("========================================");
-            System.out.println();
+            ConsoleUI.printMenuOption(1, "Login");
+            ConsoleUI.printMenuOption(2, "Register");
+            ConsoleUI.printMenuOption(3, "Back to Main Menu");
+            ConsoleUI.printFooter();
 
             int choice = readInt("Enter your choice: ");
             if (choice == 3 || inputClosed) {
@@ -186,7 +176,7 @@ public class RentProofConsole {
                 case 1 -> executeOperation(RentProofConsole::loginLandlord);
                 case 2 -> executeOperation(RentProofConsole::registerLandlord);
                 default -> {
-                    System.out.println("Invalid choice. Please enter 1, 2, or 3.");
+                    ConsoleUI.printError("Invalid choice. Please enter 1, 2, or 3.");
                     pause();
                 }
             }
@@ -194,30 +184,33 @@ public class RentProofConsole {
     }
 
     private static void showDashboardMenu() {
-        System.out.println();
-        System.out.println("========================================");
-        System.out.println("          LANDLORD DASHBOARD");
-        System.out.println("========================================");
-        System.out.println("Signed in: " + currentLandlord.getFullName()
-                + " (landlord #" + currentLandlord.getLandlordId() + ")");
-        System.out.println("----------------------------------------");
-        System.out.println();
-        System.out.println("1. Property Management");
-        System.out.println("2. Room Management");
-        System.out.println("3. Tenant Management");
-        System.out.println("4. Rent Management");
-        System.out.println("5. Payment Management");
-        System.out.println("6. Reminder Management");
-        System.out.println("7. Connection Requests & Room Assignment");
-        System.out.println("8. Maintenance Complaints");
-        System.out.println("9. Rental Agreements");
-        System.out.println("10. Room Verification & Deposit Settlement");
-        System.out.println("11. Reports & Dashboard");
-        System.out.println("12. Landlord Profile");
-        System.out.println("13. Logout");
-        System.out.println();
-        System.out.println("========================================");
-        System.out.println();
+        ConsoleUI.printHeader("LANDLORD DASHBOARD");
+        System.out.println("  Welcome, " + currentLandlord.getFullName());
+        ConsoleUI.printKeyValue("Landlord ID", DisplayIdFormatter.formatLandlordId(currentLandlord.getLandlordId()));
+        ConsoleUI.printKeyValue("Email", currentLandlord.getEmail());
+        ConsoleUI.printThinSeparator();
+
+        ConsoleUI.printSectionTitle("PROPERTY MANAGEMENT");
+        ConsoleUI.printMenuOption(1, "Property Management");
+        ConsoleUI.printMenuOption(2, "Room Management");
+        ConsoleUI.printMenuOption(3, "Tenant Management");
+
+        ConsoleUI.printSectionTitle("FINANCIAL MANAGEMENT");
+        ConsoleUI.printMenuOption(4, "Rent Management");
+        ConsoleUI.printMenuOption(5, "Payment Management");
+        ConsoleUI.printMenuOption(6, "Reminder Management");
+
+        ConsoleUI.printSectionTitle("TENANT SERVICES");
+        ConsoleUI.printMenuOption(7, "Connection Requests & Room Assignment");
+        ConsoleUI.printMenuOption(8, "Maintenance Complaints");
+        ConsoleUI.printMenuOption(9, "Rental Agreements");
+        ConsoleUI.printMenuOption(10, "Room Verification & Deposit Settlement");
+
+        ConsoleUI.printSectionTitle("ACCOUNT & REPORTS");
+        ConsoleUI.printMenuOption(11, "Reports & Dashboard");
+        ConsoleUI.printMenuOption(12, "Landlord Profile");
+        ConsoleUI.printMenuOption(13, "Logout");
+        ConsoleUI.printFooter();
 
         int choice = readInt("Enter your choice: ");
         switch (choice) {
@@ -234,13 +227,13 @@ public class RentProofConsole {
             case 11 -> dashboardMenu();
             case 12 -> profileMenu();
             case 13 -> {
-                System.out.println("Logged out " + currentLandlord.getFullName() + ".");
+                ConsoleUI.printSuccess("Logged out " + currentLandlord.getFullName() + ".");
                 currentLandlord = null;
                 pause();
             }
             default -> {
                 if (!inputClosed) {
-                    System.out.println("Invalid choice. Choose a number from 1 to 13.");
+                    ConsoleUI.printError("Invalid choice. Choose a number from 1 to 13.");
                     pause();
                 }
             }
@@ -404,20 +397,20 @@ public class RentProofConsole {
 
     private static void runMenu(String title, String[] labels, Operation... operations) {
         while (!inputClosed && currentLandlord != null) {
-            System.out.println("\n========================================");
-            System.out.println("       " + title);
-            System.out.println("========================================");
+            ConsoleUI.printHeader(title);
+            System.out.println();
             for (int i = 0; i < labels.length; i++) {
-                System.out.println("  " + (i + 1) + ". " + labels[i]);
+                ConsoleUI.printMenuOption(i + 1, labels[i]);
             }
-            System.out.println("  " + (labels.length + 1) + ". Back to Dashboard");
+            ConsoleUI.printMenuOption(labels.length + 1, "Back to Dashboard");
+            ConsoleUI.printFooter();
 
-            int choice = readInt("Select an option: ");
+            int choice = readInt("Enter your choice: ");
             if (choice == labels.length + 1 || inputClosed) {
                 return;
             }
             if (choice < 1 || choice > operations.length) {
-                System.out.println("Invalid option.");
+                ConsoleUI.printError("Invalid option. Choose a number from 1 to " + (labels.length + 1) + ".");
                 pause();
                 continue;
             }
@@ -429,13 +422,13 @@ public class RentProofConsole {
         try {
             operation.run();
         } catch (IllegalArgumentException | DateTimeParseException e) {
-            System.out.println("Invalid input: " + e.getMessage());
+            ConsoleUI.printError("Invalid input: " + e.getMessage());
         } catch (IllegalStateException e) {
-            System.out.println("Operation failed: " + e.getMessage());
+            ConsoleUI.printError("Operation failed: " + e.getMessage());
         } catch (SQLException e) {
-            System.out.println("Database operation failed: " + e.getMessage());
+            ConsoleUI.printError("Database operation failed: " + e.getMessage());
         } catch (Exception e) {
-            System.out.println("Unexpected error: " + e.getMessage());
+            ConsoleUI.printError("Unexpected error: " + e.getMessage());
         }
         pause();
     }
@@ -445,57 +438,62 @@ public class RentProofConsole {
     // =========================================================================
 
     private static void registerLandlord() throws SQLException {
-        System.out.println("\n--- LANDLORD REGISTRATION ---");
+        ConsoleUI.printSubHeader("LANDLORD REGISTRATION");
         String name = requiredText("Full name: ");
         String email = requiredText("Email: ");
         String phone = requiredText("Phone (10-digit mobile): ");
         String password = readSecret("Password (min 6 chars): ");
         String confirm = readSecret("Confirm password: ");
         Landlord landlord = AUTH_SERVICE.register(name, email, phone, password, confirm);
-        System.out.println("Registration successful. Landlord account #"
-                + landlord.getLandlordId() + " created for " + landlord.getFullName() + ".");
-        System.out.println("You can now select Option 1 (Login) to open your Landlord Dashboard.");
+        ConsoleUI.printSuccess("Landlord account "
+                + DisplayIdFormatter.formatLandlordId(landlord.getLandlordId())
+                + " created for " + landlord.getFullName() + ".");
+        ConsoleUI.printInfo("Select Option 1 (Login) from Landlord Portal to open your Dashboard.");
     }
 
     private static void loginLandlord() {
-        System.out.println("\nLandlord Login");
+        ConsoleUI.printSubHeader("LANDLORD LOGIN");
         String email = requiredText("Email: ");
         String password = readSecret("Password: ");
         Landlord landlord = AUTH_SERVICE.login(email, password);
         if (landlord == null) {
-            System.out.println("Login failed. Check your email and password.");
+            ConsoleUI.printError("Login failed. Check your email and password.");
             return;
         }
         currentLandlord = landlord;
-        System.out.println("Login successful. Welcome, " + landlord.getFullName() + ".");
+        ConsoleUI.printSuccess("Login successful. Welcome, " + landlord.getFullName()
+                + " (" + DisplayIdFormatter.formatLandlordId(landlord.getLandlordId()) + ").");
     }
 
     private static void viewLandlord() {
         Landlord loggedIn = requireLogin();
         Landlord fresh = AUTH_SERVICE.getLandlordById(loggedIn.getLandlordId());
         if (fresh == null) {
-            System.out.println("Landlord account no longer exists.");
+            ConsoleUI.printError("Landlord account no longer exists.");
             currentLandlord = null;
             return;
         }
-        System.out.println("\nLandlord #" + fresh.getLandlordId());
-        System.out.println("Name   : " + fresh.getFullName());
-        System.out.println("Email  : " + fresh.getEmail());
-        System.out.println("Phone  : " + fresh.getPhone());
-        System.out.println("Created: " + fresh.getCreatedAt());
+        ConsoleUI.printCardHeader("LANDLORD PROFILE DETAILS");
+        ConsoleUI.printCardField("Landlord ID", DisplayIdFormatter.formatLandlordId(fresh.getLandlordId()));
+        ConsoleUI.printCardField("Full Name", fresh.getFullName());
+        ConsoleUI.printCardField("Email", fresh.getEmail());
+        ConsoleUI.printCardField("Phone", fresh.getPhone());
+        ConsoleUI.printCardField("Member Since", String.valueOf(fresh.getCreatedAt()));
+        ConsoleUI.printCardFooter();
     }
 
     private static void updateLandlord() {
         Landlord landlord = requireLogin();
+        ConsoleUI.printSubHeader("UPDATE LANDLORD PROFILE");
         String name = requiredText("Updated full name: ");
         String phone = requiredText("Updated phone (10-digit mobile): ");
         boolean updated = AUTH_SERVICE.updateProfile(landlord.getLandlordId(), name, phone);
         if (updated) {
             landlord.setFullName(name.trim());
             landlord.setPhone(phone.trim());
-            System.out.println("Landlord profile updated.");
+            ConsoleUI.printSuccess("Landlord profile updated.");
         } else {
-            System.out.println("No landlord profile was updated.");
+            ConsoleUI.printWarning("No landlord profile was updated.");
         }
     }
 
@@ -505,13 +503,14 @@ public class RentProofConsole {
 
     private static void addProperty() throws SQLException {
         Landlord landlord = requireLogin();
+        ConsoleUI.printSubHeader("ADD NEW PROPERTY");
         Property property = promptProperty(0, landlord.getLandlordId());
         boolean autoCreateRooms = confirm("Auto-create " + property.getTotalRooms()
                 + " initial vacant room(s)? (y/N): ");
         int propertyId = autoCreateRooms
                 ? PROPERTY_SERVICE.addPropertyWithInitialRooms(property, landlord.getLandlordId())
                 : PROPERTY_SERVICE.addProperty(property, landlord.getLandlordId());
-        System.out.println("Property added with ID " + propertyId + ".");
+        ConsoleUI.printSuccess("Property added with ID " + DisplayIdFormatter.formatPropertyId(propertyId) + ".");
     }
 
     private static Property promptProperty(int propertyId, int landlordId) {
@@ -549,47 +548,62 @@ public class RentProofConsole {
 
     private static void updateProperty() {
         Landlord landlord = requireLogin();
-        int propertyId = readPositiveInt("Property ID: ");
+        ConsoleUI.printSubHeader("UPDATE PROPERTY");
+        int propertyId = readPropertyId("Property ID");
         Property existing = PROPERTY_SERVICE.getPropertyById(propertyId);
         if (existing == null || existing.getLandlordId() != landlord.getLandlordId()) {
-            System.out.println("Property not found for this landlord.");
+            ConsoleUI.printError("Property " + DisplayIdFormatter.formatPropertyId(propertyId) + " not found for this landlord.");
             return;
         }
         Property update = promptProperty(propertyId, landlord.getLandlordId());
-        System.out.println(PROPERTY_SERVICE.updateProperty(update, landlord.getLandlordId())
-                ? "Property updated."
-                : "No property was updated.");
+        if (PROPERTY_SERVICE.updateProperty(update, landlord.getLandlordId())) {
+            ConsoleUI.printSuccess("Property " + DisplayIdFormatter.formatPropertyId(propertyId) + " updated.");
+        } else {
+            ConsoleUI.printWarning("No property was updated.");
+        }
     }
 
     private static void deleteProperty() {
         Landlord landlord = requireLogin();
-        int propertyId = readPositiveInt("Property ID to delete: ");
+        ConsoleUI.printSubHeader("DELETE PROPERTY");
+        int propertyId = readPropertyId("Property ID to delete");
         if (!PROPERTY_SERVICE.checkPropertyOwnership(propertyId, landlord.getLandlordId())) {
-            System.out.println("Property not found for this landlord.");
+            ConsoleUI.printError("Property " + DisplayIdFormatter.formatPropertyId(propertyId) + " not found for this landlord.");
             return;
         }
-        if (!confirm("Delete this property? Active tenants, payments, or occupied rooms will block deletion (y/N): ")) {
-            System.out.println("Deletion cancelled.");
+        if (!confirm("Delete property " + DisplayIdFormatter.formatPropertyId(propertyId)
+                + "? Active tenants, payments, or occupied rooms will block deletion (y/N): ")) {
+            ConsoleUI.printInfo("Deletion cancelled.");
             return;
         }
-        System.out.println(PROPERTY_SERVICE.deleteProperty(propertyId, landlord.getLandlordId())
-                ? "Property deleted."
-                : "Property could not be deleted. Remove dependent records first.");
+        if (PROPERTY_SERVICE.deleteProperty(propertyId, landlord.getLandlordId())) {
+            ConsoleUI.printSuccess("Property " + DisplayIdFormatter.formatPropertyId(propertyId) + " deleted.");
+        } else {
+            ConsoleUI.printError("Property could not be deleted. Remove dependent records first.");
+        }
     }
 
     private static void printPropertyList(ArrayList<Property> list, String emptyMessage) {
         if (list.isEmpty()) {
-            System.out.println(emptyMessage);
+            ConsoleUI.printInfo(emptyMessage);
             return;
         }
+        List<String[]> rows = new ArrayList<>();
         for (int i = 0; i < list.size(); i++) {
             Property p = list.get(i);
-            System.out.printf(Locale.ROOT, "#%d | %s (%s) | %s, %s | PIN %s | rooms %d | rent %.2f%n",
-                    p.getPropertyId(), p.getPropertyName(), p.getPropertyType(),
-                    p.getCity(), p.getState(), p.getPincode(),
-                    p.getTotalRooms(), p.getMonthlyRent());
-            System.out.println("  Address: " + p.getAddress());
+            rows.add(new String[]{
+                    DisplayIdFormatter.formatPropertyId(p.getPropertyId()),
+                    p.getPropertyName(),
+                    p.getPropertyType(),
+                    p.getCity() + ", " + p.getState() + " (" + p.getPincode() + ")",
+                    String.valueOf(p.getTotalRooms()),
+                    String.format(Locale.ROOT, "Rs. %.2f", p.getMonthlyRent()),
+                    p.getAddress()
+            });
         }
+        ConsoleUI.printTable(
+                new String[]{"Property ID", "Property Name", "Type", "Location", "Rooms", "Default Rent", "Address"},
+                rows);
     }
 
     // =========================================================================
@@ -598,14 +612,17 @@ public class RentProofConsole {
 
     private static void addRoom() throws SQLException {
         Landlord landlord = requireLogin();
-        int propertyId = readPositiveInt("Property ID: ");
+        ConsoleUI.printSubHeader("ADD ROOM");
+        int propertyId = readPropertyId("Property ID");
         requireOwnedProperty(propertyId, landlord.getLandlordId());
         String number = requiredText("Room number/label: ");
         double rent = readNonNegativeMoney("Room monthly rent (0 uses property fallback): ");
         String status = chooseRoomStatus("Room status", false);
         Room room = new Room(propertyId, number, rent, status);
         int roomId = PROPERTY_SERVICE.addRoom(room);
-        System.out.println(roomId > 0 ? "Room added with ID " + roomId + "." : "Room added.");
+        ConsoleUI.printSuccess(roomId > 0
+                ? "Room added with ID " + DisplayIdFormatter.formatRoomId(roomId) + "."
+                : "Room added.");
     }
 
     private static void viewRooms() throws SQLException {
@@ -618,23 +635,31 @@ public class RentProofConsole {
 
     private static void viewRoomsByProperty() throws SQLException {
         Landlord landlord = requireLogin();
-        int propertyId = readPositiveInt("Property ID: ");
+        ConsoleUI.printSubHeader("ROOMS BY PROPERTY");
+        int propertyId = readPropertyId("Property ID");
         requireOwnedProperty(propertyId, landlord.getLandlordId());
         ArrayList<Room> rooms = PROPERTY_SERVICE.getRoomsByProperty(propertyId);
         if (rooms.isEmpty()) {
-            System.out.println("No rooms found for property #" + propertyId + ".");
+            ConsoleUI.printInfo("No rooms found for property " + DisplayIdFormatter.formatPropertyId(propertyId) + ".");
             return;
         }
+        List<String[]> rows = new ArrayList<>();
         for (int i = 0; i < rooms.size(); i++) {
             Room r = rooms.get(i);
-            System.out.printf(Locale.ROOT, "Room #%d | %s | %s | rent %.2f | %s%n",
-                    r.getRoomId(), valueOrDash(r.getPropertyName()),
-                    r.getRoomNumber(), r.getMonthlyRent(), r.getRoomStatus());
+            rows.add(new String[]{
+                    DisplayIdFormatter.formatRoomId(r.getRoomId()),
+                    valueOrDash(r.getPropertyName()),
+                    r.getRoomNumber(),
+                    String.format(Locale.ROOT, "Rs. %.2f", r.getMonthlyRent()),
+                    r.getRoomStatus()
+            });
         }
+        ConsoleUI.printTable(new String[]{"Room ID", "Property", "Room No.", "Monthly Rent", "Status"}, rows);
     }
 
     private static void showRooms(boolean vacantOnly) throws SQLException {
         Landlord landlord = requireLogin();
+        ConsoleUI.printSubHeader(vacantOnly ? "VACANT ROOMS" : "ALL ROOMS");
         String sql = "SELECT r.room_id, r.property_id, p.property_name, r.room_number, r.monthly_rent, "
                 + "COALESCE(NULLIF(r.monthly_rent, 0), p.monthly_rent) AS effective_rent, r.room_status "
                 + "FROM rooms r JOIN properties p ON p.property_id = r.property_id "
@@ -644,17 +669,20 @@ public class RentProofConsole {
                 PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, landlord.getLandlordId());
             try (ResultSet rs = statement.executeQuery()) {
-                int count = 0;
+                List<String[]> rows = new ArrayList<>();
                 while (rs.next()) {
-                    System.out.printf(Locale.ROOT,
-                            "Room #%d | Property #%d %s | %s | rent %.2f | %s%n",
-                            rs.getInt("room_id"), rs.getInt("property_id"), rs.getString("property_name"),
-                            rs.getString("room_number"), rs.getDouble("effective_rent"),
-                            rs.getString("room_status"));
-                    count++;
+                    rows.add(new String[]{
+                            DisplayIdFormatter.formatRoomId(rs.getInt("room_id")),
+                            DisplayIdFormatter.formatPropertyId(rs.getInt("property_id")) + " " + rs.getString("property_name"),
+                            rs.getString("room_number"),
+                            String.format(Locale.ROOT, "Rs. %.2f", rs.getDouble("effective_rent")),
+                            rs.getString("room_status")
+                    });
                 }
-                if (count == 0) {
-                    System.out.println(vacantOnly ? "No vacant rooms found." : "No rooms found.");
+                if (rows.isEmpty()) {
+                    ConsoleUI.printInfo(vacantOnly ? "No vacant rooms found." : "No rooms found.");
+                } else {
+                    ConsoleUI.printTable(new String[]{"Room ID", "Property", "Room No.", "Effective Rent", "Status"}, rows);
                 }
             }
         }
@@ -662,7 +690,8 @@ public class RentProofConsole {
 
     private static void updateRoom() throws SQLException {
         Landlord landlord = requireLogin();
-        int roomId = readPositiveInt("Room ID: ");
+        ConsoleUI.printSubHeader("UPDATE ROOM");
+        int roomId = readRoomId("Room ID");
         requireOwnedRoom(roomId, landlord.getLandlordId(), false);
         String number = requiredText("Updated room number/label: ");
         double rent = readNonNegativeMoney("Updated monthly rent (0 uses property fallback): ");
@@ -715,15 +744,19 @@ public class RentProofConsole {
 
     private static void deleteRoom() throws SQLException {
         Landlord landlord = requireLogin();
-        int roomId = readPositiveInt("Room ID to delete: ");
+        ConsoleUI.printSubHeader("DELETE ROOM");
+        int roomId = readRoomId("Room ID to delete");
         requireOwnedRoom(roomId, landlord.getLandlordId(), false);
-        if (!confirm("Delete this room? Related tenants or payments will prevent deletion (y/N): ")) {
-            System.out.println("Deletion cancelled.");
+        if (!confirm("Delete room " + DisplayIdFormatter.formatRoomId(roomId)
+                + "? Related tenants or payments will prevent deletion (y/N): ")) {
+            ConsoleUI.printInfo("Deletion cancelled.");
             return;
         }
-        System.out.println(PROPERTY_SERVICE.deleteRoom(roomId)
-                ? "Room deleted."
-                : "Room could not be deleted (linked tenants or payments exist).");
+        if (PROPERTY_SERVICE.deleteRoom(roomId)) {
+            ConsoleUI.printSuccess("Room " + DisplayIdFormatter.formatRoomId(roomId) + " deleted.");
+        } else {
+            ConsoleUI.printError("Room could not be deleted (linked tenants or payments exist).");
+        }
     }
 
     private static String chooseRoomStatus(String prompt, boolean allowOccupied) {
@@ -751,9 +784,10 @@ public class RentProofConsole {
 
     private static void registerTenant() throws SQLException {
         Landlord landlord = requireLogin();
-        int propertyId = readPositiveInt("Property ID: ");
+        ConsoleUI.printSubHeader("REGISTER TENANT");
+        int propertyId = readPropertyId("Property ID");
         requireOwnedProperty(propertyId, landlord.getLandlordId());
-        int roomId = readPositiveInt("Vacant room ID: ");
+        int roomId = readRoomId("Vacant Room ID");
         RoomDetails room = requireOwnedRoom(roomId, landlord.getLandlordId(), true);
         if (room.propertyId != propertyId) {
             throw new IllegalArgumentException("The selected room does not belong to the selected property.");
@@ -767,7 +801,8 @@ public class RentProofConsole {
         }
         ensureTenantEmailAvailable(tenant.getEmail(), 0);
         int tenantId = TENANT_SERVICE.registerTenant(tenant);
-        System.out.println("Tenant registered with ID " + tenantId + "; room marked Occupied.");
+        ConsoleUI.printSuccess("Tenant registered as " + DisplayIdFormatter.formatTenantId(tenantId)
+                + "; room " + DisplayIdFormatter.formatRoomId(roomId) + " marked Occupied.");
     }
 
     private static Tenant promptTenant(int propertyId, int roomId, Date moveInDate,
@@ -803,30 +838,38 @@ public class RentProofConsole {
 
     private static void printTenantList(ArrayList<Tenant> list, String emptyMessage) {
         if (list.isEmpty()) {
-            System.out.println(emptyMessage);
+            ConsoleUI.printInfo(emptyMessage);
             return;
         }
         for (int i = 0; i < list.size(); i++) {
             Tenant t = list.get(i);
-            System.out.printf(Locale.ROOT, "#%d | %s | %s | %s / %s | rent %.2f | %s%n",
-                    t.getTenantId(), t.getFullName(), t.getPhone(),
-                    valueOrDash(t.getPropertyName()), valueOrDash(t.getRoomNumber()),
-                    t.getMonthlyRent(), t.getTenantStatus());
-            System.out.println("  Email: " + t.getEmail()
-                    + " | Emergency: " + valueOrDash(t.getEmergencyContact())
-                    + " | Address: " + valueOrDash(t.getPermanentAddress()));
-            System.out.println("  Move-in: " + t.getMoveInDate()
-                    + " | Move-out: " + (t.getMoveOutDate() != null ? t.getMoveOutDate() : "-")
-                    + " | Deposit: " + String.format(Locale.ROOT, "%.2f", t.getSecurityDeposit()));
+            ConsoleUI.printCardHeader(DisplayIdFormatter.formatTenantId(t.getTenantId())
+                    + " | " + t.getFullName() + " [" + t.getTenantStatus() + "]");
+            ConsoleUI.printCardField("Phone", t.getPhone());
+            ConsoleUI.printCardField("Email", t.getEmail());
+            ConsoleUI.printCardField("Property / Room", valueOrDash(t.getPropertyName())
+                    + " (" + DisplayIdFormatter.formatPropertyId(t.getPropertyId()) + ")"
+                    + " / Room " + valueOrDash(t.getRoomNumber())
+                    + " (" + DisplayIdFormatter.formatRoomId(t.getRoomId()) + ")");
+            ConsoleUI.printCardField("Monthly Rent", String.format(Locale.ROOT, "Rs. %.2f", t.getMonthlyRent()));
+            ConsoleUI.printCardField("Security Deposit", String.format(Locale.ROOT, "Rs. %.2f", t.getSecurityDeposit()));
+            ConsoleUI.printCardField("Move-In / Out",
+                    (t.getMoveInDate() != null ? t.getMoveInDate().toString() : "-")
+                    + "  to  " + (t.getMoveOutDate() != null ? t.getMoveOutDate().toString() : "-"));
+            ConsoleUI.printCardField("Emergency Contact", valueOrDash(t.getEmergencyContact()));
+            ConsoleUI.printCardField("Permanent Address", valueOrDash(t.getPermanentAddress()));
+            ConsoleUI.printCardField("ID Proof", valueOrDash(t.getIdProofNumber()));
+            ConsoleUI.printCardFooter();
         }
     }
 
     private static void updateTenant() throws SQLException {
         Landlord landlord = requireLogin();
-        int tenantId = readPositiveInt("Tenant ID: ");
+        ConsoleUI.printSubHeader("UPDATE TENANT");
+        int tenantId = readTenantId("Tenant ID");
         Tenant tenant = getOwnedTenant(tenantId, landlord.getLandlordId());
         if (tenant == null) {
-            System.out.println("Tenant not found for this landlord.");
+            ConsoleUI.printError("Tenant " + DisplayIdFormatter.formatTenantId(tenantId) + " not found for this landlord.");
             return;
         }
         tenant.setFullName(requiredText("Updated full name: "));
@@ -889,46 +932,56 @@ public class RentProofConsole {
 
     private static void markTenantMoveOut() throws SQLException {
         Landlord landlord = requireLogin();
-        int tenantId = readPositiveInt("Tenant ID: ");
+        ConsoleUI.printSubHeader("MARK TENANT MOVE-OUT");
+        int tenantId = readTenantId("Tenant ID");
         Tenant tenant = getOwnedTenant(tenantId, landlord.getLandlordId());
         if (tenant == null) {
-            System.out.println("Tenant not found for this landlord.");
+            ConsoleUI.printError("Tenant " + DisplayIdFormatter.formatTenantId(tenantId) + " not found for this landlord.");
             return;
         }
         Date moveOutDate = readDate("Move-out date (YYYY-MM-DD): ");
-        System.out.println(TENANT_SERVICE.handleTenantMoveOut(tenantId, moveOutDate)
-                ? "Tenant marked as Moved Out; room occupancy synchronized."
-                : "Could not update tenant move-out status.");
+        if (TENANT_SERVICE.handleTenantMoveOut(tenantId, moveOutDate)) {
+            ConsoleUI.printSuccess("Tenant " + DisplayIdFormatter.formatTenantId(tenantId)
+                    + " marked as Moved Out; room occupancy synchronized.");
+        } else {
+            ConsoleUI.printError("Could not update tenant move-out status.");
+        }
     }
 
     private static void deleteTenant() throws SQLException {
         Landlord landlord = requireLogin();
-        int tenantId = readPositiveInt("Tenant ID to delete: ");
+        ConsoleUI.printSubHeader("DELETE TENANT");
+        int tenantId = readTenantId("Tenant ID to delete");
         Tenant tenant = getOwnedTenant(tenantId, landlord.getLandlordId());
         if (tenant == null) {
-            System.out.println("Tenant not found for this landlord.");
+            ConsoleUI.printError("Tenant " + DisplayIdFormatter.formatTenantId(tenantId) + " not found for this landlord.");
             return;
         }
-        if (!confirm("Delete tenant #" + tenantId + "? Related payments can block deletion (y/N): ")) {
-            System.out.println("Deletion cancelled.");
+        if (!confirm("Delete tenant " + DisplayIdFormatter.formatTenantId(tenantId)
+                + "? Related payments can block deletion (y/N): ")) {
+            ConsoleUI.printInfo("Deletion cancelled.");
             return;
         }
-        System.out.println(TENANT_SERVICE.deleteTenant(tenantId)
-                ? "Tenant deleted; room occupancy synchronized."
-                : "Tenant could not be deleted (linked payment records may exist).");
+        if (TENANT_SERVICE.deleteTenant(tenantId)) {
+            ConsoleUI.printSuccess("Tenant " + DisplayIdFormatter.formatTenantId(tenantId)
+                    + " deleted; room occupancy synchronized.");
+        } else {
+            ConsoleUI.printError("Tenant could not be deleted (linked payment records may exist).");
+        }
     }
 
     private static void assignTenant() throws SQLException {
         Landlord landlord = requireLogin();
-        int tenantId = readPositiveInt("Tenant ID: ");
+        ConsoleUI.printSubHeader("ASSIGN PROPERTY / ROOM TO TENANT");
+        int tenantId = readTenantId("Tenant ID");
         Tenant tenant = getOwnedTenant(tenantId, landlord.getLandlordId());
         if (tenant == null) {
-            System.out.println("Tenant not found for this landlord.");
+            ConsoleUI.printError("Tenant " + DisplayIdFormatter.formatTenantId(tenantId) + " not found for this landlord.");
             return;
         }
-        int propertyId = readPositiveInt("Destination property ID: ");
+        int propertyId = readPropertyId("Destination Property ID");
         requireOwnedProperty(propertyId, landlord.getLandlordId());
-        int roomId = readPositiveInt("Destination room ID: ");
+        int roomId = readRoomId("Destination Room ID");
         boolean sameRoom = tenant.getRoomId() == roomId && tenant.getPropertyId() == propertyId;
         RoomDetails room = requireOwnedRoom(roomId, landlord.getLandlordId(), !sameRoom);
         if (room.propertyId != propertyId) {
@@ -936,9 +989,13 @@ public class RentProofConsole {
         }
         double rent = readMoneyWithDefault("Agreed monthly rent", room.effectiveRent);
         Date moveIn = readDate("Move-in date (YYYY-MM-DD): ");
-        System.out.println(TENANT_SERVICE.assignProperty(tenantId, propertyId, roomId, rent, moveIn)
-                ? "Tenant assigned to property #" + propertyId + ", room #" + roomId + "."
-                : "Could not assign tenant to the selected room.");
+        if (TENANT_SERVICE.assignProperty(tenantId, propertyId, roomId, rent, moveIn)) {
+            ConsoleUI.printSuccess("Tenant " + DisplayIdFormatter.formatTenantId(tenantId)
+                    + " assigned to " + DisplayIdFormatter.formatPropertyId(propertyId)
+                    + ", " + DisplayIdFormatter.formatRoomId(roomId) + ".");
+        } else {
+            ConsoleUI.printError("Could not assign tenant to the selected room.");
+        }
     }
 
     private static Tenant getOwnedTenant(int tenantId, int landlordId) throws SQLException {
@@ -1054,6 +1111,7 @@ public class RentProofConsole {
 
     private static void viewMonthlyRent() throws SQLException {
         Landlord landlord = requireLogin();
+        ConsoleUI.printSubHeader("MONTHLY RENT ROLL");
         String sql = "SELECT t.tenant_id, t.full_name, p.property_name, r.room_number, "
                 + "COALESCE(NULLIF(t.monthly_rent, 0), NULLIF(r.monthly_rent, 0), p.monthly_rent) AS rent "
                 + "FROM tenants t JOIN properties p ON p.property_id = t.property_id "
@@ -1064,36 +1122,50 @@ public class RentProofConsole {
             statement.setInt(1, landlord.getLandlordId());
             try (ResultSet rs = statement.executeQuery()) {
                 BigDecimal total = BigDecimal.ZERO;
-                int count = 0;
+                List<String[]> rows = new ArrayList<>();
                 while (rs.next()) {
                     BigDecimal rent = rs.getBigDecimal("rent");
                     total = total.add(rent);
-                    System.out.printf(Locale.ROOT, "Tenant #%d %s | %s / %s | %.2f%n",
-                            rs.getInt("tenant_id"), rs.getString("full_name"), rs.getString("property_name"),
-                            rs.getString("room_number"), rent);
-                    count++;
+                    rows.add(new String[]{
+                            DisplayIdFormatter.formatTenantId(rs.getInt("tenant_id")),
+                            rs.getString("full_name"),
+                            rs.getString("property_name"),
+                            rs.getString("room_number"),
+                            String.format(Locale.ROOT, "Rs. %.2f", rent)
+                    });
                 }
-                System.out.printf(Locale.ROOT, "Active tenants: %d | Monthly rent total: %.2f%n", count, total);
+                if (rows.isEmpty()) {
+                    ConsoleUI.printInfo("No active tenants found.");
+                } else {
+                    ConsoleUI.printTable(new String[]{"Tenant ID", "Tenant Name", "Property", "Room", "Monthly Rent"}, rows);
+                    ConsoleUI.printInfo("Active tenants: " + rows.size()
+                            + " | Total Monthly Rent: Rs. " + String.format(Locale.ROOT, "%.2f", total));
+                }
             }
         }
     }
 
     private static void viewExpectedRent() throws SQLException {
         YearMonth month = readMonth();
-        System.out.printf(Locale.ROOT, "Expected rent for %s: %.2f%n",
-                month.format(MONTH_FORMATTER), rentTotalForMonth(month));
+        ConsoleUI.printCardHeader("EXPECTED RENT SUMMARY");
+        ConsoleUI.printCardField("Billing Month", month.format(MONTH_FORMATTER));
+        ConsoleUI.printCardField("Expected Rent", String.format(Locale.ROOT, "Rs. %.2f", rentTotalForMonth(month)));
+        ConsoleUI.printCardFooter();
     }
 
     private static void viewCollectedRent() throws SQLException {
         YearMonth month = readMonth();
-        System.out.printf(Locale.ROOT, "Collected (Paid) rent for %s: %.2f%n",
-                month.format(MONTH_FORMATTER), collectedForMonth(month));
+        ConsoleUI.printCardHeader("COLLECTED RENT SUMMARY");
+        ConsoleUI.printCardField("Billing Month", month.format(MONTH_FORMATTER));
+        ConsoleUI.printCardField("Collected (Paid)", String.format(Locale.ROOT, "Rs. %.2f", collectedForMonth(month)));
+        ConsoleUI.printCardFooter();
     }
 
     private static void viewPendingDues() throws SQLException {
         Landlord landlord = requireLogin();
         YearMonth month = readMonth();
         String monthText = month.format(MONTH_FORMATTER);
+        ConsoleUI.printSubHeader("PENDING RENT DUES (" + monthText + ")");
         String sql = "SELECT t.tenant_id, t.full_name, "
                 + "COALESCE(NULLIF(t.monthly_rent, 0), NULLIF(r.monthly_rent, 0), p.monthly_rent) AS expected, "
                 + "COALESCE(SUM(CASE WHEN pay.payment_status = 'Paid' THEN pay.amount ELSE 0 END), 0) AS paid "
@@ -1113,25 +1185,36 @@ public class RentProofConsole {
             statement.setDate(4, Date.valueOf(month.atDay(1)));
             try (ResultSet rs = statement.executeQuery()) {
                 BigDecimal totalDue = BigDecimal.ZERO;
-                int count = 0;
+                List<String[]> rows = new ArrayList<>();
                 while (rs.next()) {
-                    BigDecimal due = rs.getBigDecimal("expected").subtract(rs.getBigDecimal("paid"));
+                    BigDecimal expectedAmt = rs.getBigDecimal("expected");
+                    BigDecimal paidAmt = rs.getBigDecimal("paid");
+                    BigDecimal due = expectedAmt.subtract(paidAmt);
                     if (due.signum() > 0) {
-                        System.out.printf(Locale.ROOT, "Tenant #%d %s | expected %.2f | paid %.2f | due %.2f%n",
-                                rs.getInt("tenant_id"), rs.getString("full_name"),
-                                rs.getBigDecimal("expected"), rs.getBigDecimal("paid"), due);
+                        rows.add(new String[]{
+                                DisplayIdFormatter.formatTenantId(rs.getInt("tenant_id")),
+                                rs.getString("full_name"),
+                                String.format(Locale.ROOT, "Rs. %.2f", expectedAmt),
+                                String.format(Locale.ROOT, "Rs. %.2f", paidAmt),
+                                String.format(Locale.ROOT, "Rs. %.2f", due)
+                        });
                         totalDue = totalDue.add(due);
-                        count++;
                     }
                 }
-                System.out.printf(Locale.ROOT, "%s: %d tenant(s), total pending %.2f%n",
-                        monthText, count, totalDue);
+                if (rows.isEmpty()) {
+                    ConsoleUI.printInfo("No pending dues for " + monthText + ".");
+                } else {
+                    ConsoleUI.printTable(new String[]{"Tenant ID", "Tenant Name", "Expected", "Paid", "Due"}, rows);
+                    ConsoleUI.printInfo(monthText + ": " + rows.size()
+                            + " tenant(s) | Total Pending: Rs. " + String.format(Locale.ROOT, "%.2f", totalDue));
+                }
             }
         }
     }
 
     private static void viewOverdueRent() throws SQLException {
         Landlord landlord = requireLogin();
+        ConsoleUI.printSubHeader("OVERDUE RENT PAYMENTS");
         String sql = "SELECT pay.payment_id, pay.tenant_id, t.full_name, pay.amount, pay.payment_month, "
                 + "pay.payment_status FROM payments pay "
                 + "JOIN tenants t ON t.tenant_id = pay.tenant_id "
@@ -1144,24 +1227,35 @@ public class RentProofConsole {
                 PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, landlord.getLandlordId());
             try (ResultSet rs = statement.executeQuery()) {
-                int count = 0;
                 BigDecimal total = BigDecimal.ZERO;
+                List<String[]> rows = new ArrayList<>();
                 while (rs.next()) {
-                    System.out.printf(Locale.ROOT, "Payment #%d | Tenant #%d %s | %s | %.2f | %s%n",
-                            rs.getInt("payment_id"), rs.getInt("tenant_id"), rs.getString("full_name"),
-                            rs.getString("payment_month"), rs.getBigDecimal("amount"),
-                            rs.getString("payment_status"));
-                    total = total.add(rs.getBigDecimal("amount"));
-                    count++;
+                    BigDecimal amt = rs.getBigDecimal("amount");
+                    rows.add(new String[]{
+                            DisplayIdFormatter.formatPaymentId(rs.getInt("payment_id")),
+                            DisplayIdFormatter.formatTenantId(rs.getInt("tenant_id")),
+                            rs.getString("full_name"),
+                            rs.getString("payment_month"),
+                            String.format(Locale.ROOT, "Rs. %.2f", amt),
+                            rs.getString("payment_status")
+                    });
+                    total = total.add(amt);
                 }
-                System.out.printf(Locale.ROOT, "Overdue payment records: %d | amount %.2f%n", count, total);
+                if (rows.isEmpty()) {
+                    ConsoleUI.printInfo("No overdue payment records found.");
+                } else {
+                    ConsoleUI.printTable(new String[]{"Payment ID", "Tenant ID", "Tenant Name", "Month", "Amount", "Status"}, rows);
+                    ConsoleUI.printInfo("Overdue payment records: " + rows.size()
+                            + " | Total Amount: Rs. " + String.format(Locale.ROOT, "%.2f", total));
+                }
             }
         }
     }
 
     private static void updateRoomRent() throws SQLException {
         Landlord landlord = requireLogin();
-        int roomId = readPositiveInt("Room ID: ");
+        ConsoleUI.printSubHeader("UPDATE ROOM RENT");
+        int roomId = readRoomId("Room ID");
         RoomDetails room = requireOwnedRoom(roomId, landlord.getLandlordId(), false);
         double rent = readNonNegativeMoney("New room monthly rent (0 uses property fallback): ");
         try (Connection connection = DBConnection.getConnection();
@@ -1169,9 +1263,11 @@ public class RentProofConsole {
                         "UPDATE rooms SET monthly_rent = ? WHERE room_id = ?")) {
             statement.setDouble(1, rent);
             statement.setInt(2, room.roomId);
-            System.out.println(statement.executeUpdate() == 1
-                    ? "Room rent updated."
-                    : "No room rent was updated.");
+            if (statement.executeUpdate() == 1) {
+                ConsoleUI.printSuccess("Room rent updated for " + DisplayIdFormatter.formatRoomId(roomId) + ".");
+            } else {
+                ConsoleUI.printWarning("No room rent was updated.");
+            }
         }
     }
 
@@ -1190,8 +1286,8 @@ public class RentProofConsole {
         double expected = 0.0;
         double collected = 0.0;
         double pending = 0.0;
-        int shown = 0;
-        System.out.println("\n--- Monthly Rent Overview: " + monthText + " ---");
+        List<String[]> tableRows = new ArrayList<>();
+        ConsoleUI.printSubHeader("MONTHLY RENT OVERVIEW (" + monthText + ")");
         for (int i = 0; i < allRows.size(); i++) {
             Map<String, Object> row = allRows.get(i);
             int propId = ((Number) row.get("propertyId")).intValue();
@@ -1206,23 +1302,24 @@ public class RentProofConsole {
             } else {
                 pending += rent;
             }
-            System.out.printf(Locale.ROOT,
-                    "Tenant #%d %s | %s / %s | Rent %.2f | Status: %s | Mode: %s%n",
-                    ((Number) row.get("tenantId")).intValue(),
-                    row.get("fullName"),
-                    row.get("propertyName"),
-                    row.get("roomNumber"),
-                    rent,
+            tableRows.add(new String[]{
+                    DisplayIdFormatter.formatTenantId(((Number) row.get("tenantId")).intValue()),
+                    String.valueOf(row.get("fullName")),
+                    row.get("propertyName") + " / " + row.get("roomNumber"),
+                    String.format(Locale.ROOT, "Rs. %.2f", rent),
                     status,
-                    row.get("paymentMode"));
-            shown++;
+                    valueOrDash(String.valueOf(row.get("paymentMode")))
+            });
         }
-        if (shown == 0) {
-            System.out.println("No tenant rent records for this landlord.");
+        if (tableRows.isEmpty()) {
+            ConsoleUI.printInfo("No tenant rent records for this landlord.");
         } else {
-            System.out.printf(Locale.ROOT,
-                    "Summary (%s) -> Expected: %.2f | Collected: %.2f | Pending/Overdue: %.2f%n",
-                    monthText, expected, collected, pending);
+            ConsoleUI.printTable(
+                    new String[]{"Tenant ID", "Tenant Name", "Property / Room", "Rent", "Status", "Mode"},
+                    tableRows);
+            ConsoleUI.printInfo(String.format(Locale.ROOT,
+                    "Summary (%s) -> Expected: Rs. %.2f | Collected: Rs. %.2f | Pending/Overdue: Rs. %.2f",
+                    monthText, expected, collected, pending));
         }
     }
 
@@ -1269,6 +1366,7 @@ public class RentProofConsole {
 
     private static void recordPayment() throws SQLException {
         Landlord landlord = requireLogin();
+        ConsoleUI.printSubHeader("RECORD PAYMENT");
         Tenant tenant = promptPaymentTenant(landlord.getLandlordId());
         double amount = readPositiveMoney("Payment amount (suggested " + tenant.getMonthlyRent() + "): ");
         String date = readDate("Payment date (YYYY-MM-DD): ").toString();
@@ -1280,14 +1378,14 @@ public class RentProofConsole {
         Payment payment = new Payment(tenant.getTenantId(), tenant.getPropertyId(), tenant.getRoomId(),
                 amount, date, month, mode, reference, status, remarks);
         int paymentId = PAYMENT_SERVICE.recordPayment(payment);
-        System.out.println("Payment recorded with ID " + paymentId + ".");
+        ConsoleUI.printSuccess("Payment recorded with ID " + DisplayIdFormatter.formatPaymentId(paymentId) + ".");
     }
 
     private static Tenant promptPaymentTenant(int landlordId) throws SQLException {
-        int tenantId = readPositiveInt("Tenant ID: ");
+        int tenantId = readTenantId("Tenant ID");
         Tenant tenant = getOwnedTenant(tenantId, landlordId);
         if (tenant == null) {
-            throw new IllegalArgumentException("Tenant not found for this landlord.");
+            throw new IllegalArgumentException("Tenant " + DisplayIdFormatter.formatTenantId(tenantId) + " not found for this landlord.");
         }
         if ("Moved Out".equalsIgnoreCase(tenant.getTenantStatus())) {
             throw new IllegalArgumentException("A moved-out tenant cannot be selected for a new rent payment.");
@@ -1323,18 +1421,21 @@ public class RentProofConsole {
 
     private static void viewPaymentsByTenant() throws SQLException {
         Landlord landlord = requireLogin();
-        int tenantId = readPositiveInt("Tenant ID: ");
+        ConsoleUI.printSubHeader("PAYMENTS BY TENANT");
+        int tenantId = readTenantId("Tenant ID");
         Tenant tenant = getOwnedTenant(tenantId, landlord.getLandlordId());
         if (tenant == null) {
-            System.out.println("Tenant not found for this landlord.");
+            ConsoleUI.printError("Tenant " + DisplayIdFormatter.formatTenantId(tenantId) + " not found for this landlord.");
             return;
         }
         ArrayList<Payment> payments = PAYMENT_SERVICE.getPaymentsByTenant(tenantId);
-        printPaymentList(payments, "No payment records found for tenant #" + tenantId + ".");
+        printPaymentList(payments, "No payment records found for tenant "
+                + DisplayIdFormatter.formatTenantId(tenantId) + ".");
     }
 
     private static void searchPayment() {
         Landlord landlord = requireLogin();
+        ConsoleUI.printSubHeader("SEARCH PAYMENTS");
         String keyword = requiredText("Search by tenant, property, payment month, status, or reference: ");
         ArrayList<Payment> payments = PAYMENT_SERVICE.searchPaymentsByLandlord(landlord.getLandlordId(), keyword);
         printPaymentList(payments, "No matching payment records.");
@@ -1342,26 +1443,36 @@ public class RentProofConsole {
 
     private static void printPaymentList(ArrayList<Payment> payments, String emptyMessage) {
         if (payments.isEmpty()) {
-            System.out.println(emptyMessage);
+            ConsoleUI.printInfo(emptyMessage);
             return;
         }
+        List<String[]> rows = new ArrayList<>();
         for (int i = 0; i < payments.size(); i++) {
             Payment p = payments.get(i);
-            System.out.printf(Locale.ROOT,
-                    "#%d | tenant #%d %s | %s / %s | %.2f | %s | %s | %s | ref %s%n",
-                    p.getPaymentId(), p.getTenantId(), p.getTenantName(),
-                    p.getPropertyName(), p.getRoomNumber(), p.getAmount(),
-                    p.getPaymentDate(), p.getPaymentMonth(),
-                    p.getPaymentStatus(), valueOrDash(p.getTransactionRef()));
+            rows.add(new String[]{
+                    DisplayIdFormatter.formatPaymentId(p.getPaymentId()),
+                    DisplayIdFormatter.formatTenantId(p.getTenantId()) + " " + p.getTenantName(),
+                    valueOrDash(p.getPropertyName()) + " / " + valueOrDash(p.getRoomNumber()),
+                    String.format(Locale.ROOT, "Rs. %.2f", p.getAmount()),
+                    p.getPaymentDate(),
+                    p.getPaymentMonth(),
+                    p.getPaymentMode(),
+                    p.getPaymentStatus(),
+                    valueOrDash(p.getTransactionRef())
+            });
         }
+        ConsoleUI.printTable(
+                new String[]{"Payment ID", "Tenant", "Property / Room", "Amount", "Date", "Month", "Mode", "Status", "Ref"},
+                rows);
     }
 
     private static void updatePayment() throws SQLException {
         Landlord landlord = requireLogin();
-        int paymentId = readPositiveInt("Payment ID: ");
+        ConsoleUI.printSubHeader("UPDATE PAYMENT");
+        int paymentId = readPaymentId("Payment ID");
         Payment payment = getOwnedPayment(paymentId, landlord.getLandlordId());
         if (payment == null) {
-            System.out.println("Payment not found for this landlord.");
+            ConsoleUI.printError("Payment " + DisplayIdFormatter.formatPaymentId(paymentId) + " not found for this landlord.");
             return;
         }
         Tenant tenant = promptPaymentTenant(landlord.getLandlordId());
@@ -1375,37 +1486,46 @@ public class RentProofConsole {
         payment.setPaymentStatus(readChoice("Payment status", PaymentService.ALLOWED_STATUSES.toArray(new String[0])));
         payment.setTransactionRef(optionalText("Transaction reference: "));
         payment.setRemarks(optionalText("Remarks (optional): "));
-        boolean updated = PAYMENT_SERVICE.updatePayment(payment);
-        System.out.println(updated ? "Payment updated." : "Payment was not updated.");
+        if (PAYMENT_SERVICE.updatePayment(payment)) {
+            ConsoleUI.printSuccess("Payment " + DisplayIdFormatter.formatPaymentId(paymentId) + " updated.");
+        } else {
+            ConsoleUI.printWarning("Payment was not updated.");
+        }
     }
 
     private static void updatePaymentStatus() throws SQLException {
         Landlord landlord = requireLogin();
-        int paymentId = readPositiveInt("Payment ID: ");
+        ConsoleUI.printSubHeader("UPDATE PAYMENT STATUS");
+        int paymentId = readPaymentId("Payment ID");
         if (getOwnedPayment(paymentId, landlord.getLandlordId()) == null) {
-            System.out.println("Payment not found for this landlord.");
+            ConsoleUI.printError("Payment " + DisplayIdFormatter.formatPaymentId(paymentId) + " not found for this landlord.");
             return;
         }
         String status = readChoice("New status", PaymentService.ALLOWED_STATUSES.toArray(new String[0]));
-        System.out.println(PAYMENT_SERVICE.updatePaymentStatus(paymentId, status)
-                ? "Payment status updated."
-                : "Payment status was not updated.");
+        if (PAYMENT_SERVICE.updatePaymentStatus(paymentId, status)) {
+            ConsoleUI.printSuccess("Payment " + DisplayIdFormatter.formatPaymentId(paymentId) + " status updated to " + status + ".");
+        } else {
+            ConsoleUI.printWarning("Payment status was not updated.");
+        }
     }
 
     private static void deletePayment() throws SQLException {
         Landlord landlord = requireLogin();
-        int paymentId = readPositiveInt("Payment ID to delete: ");
+        ConsoleUI.printSubHeader("DELETE PAYMENT");
+        int paymentId = readPaymentId("Payment ID to delete");
         if (getOwnedPayment(paymentId, landlord.getLandlordId()) == null) {
-            System.out.println("Payment not found for this landlord.");
+            ConsoleUI.printError("Payment " + DisplayIdFormatter.formatPaymentId(paymentId) + " not found for this landlord.");
             return;
         }
-        if (!confirm("Delete this payment record permanently? (y/N): ")) {
-            System.out.println("Deletion cancelled.");
+        if (!confirm("Delete payment " + DisplayIdFormatter.formatPaymentId(paymentId) + " permanently? (y/N): ")) {
+            ConsoleUI.printInfo("Deletion cancelled.");
             return;
         }
-        System.out.println(PAYMENT_SERVICE.deletePayment(paymentId)
-                ? "Payment deleted."
-                : "Payment was not deleted.");
+        if (PAYMENT_SERVICE.deletePayment(paymentId)) {
+            ConsoleUI.printSuccess("Payment " + DisplayIdFormatter.formatPaymentId(paymentId) + " deleted.");
+        } else {
+            ConsoleUI.printWarning("Payment was not deleted.");
+        }
     }
 
     private static Payment getOwnedPayment(int paymentId, int landlordId) throws SQLException {
@@ -1443,9 +1563,10 @@ public class RentProofConsole {
 
     private static void addReminder() throws SQLException {
         Landlord landlord = requireLogin();
-        int tenantId = readOptionalPositiveInt("Tenant ID (0 for a general reminder): ");
+        ConsoleUI.printSubHeader("ADD REMINDER");
+        int tenantId = readOptionalTenantId("Tenant ID");
         if (tenantId > 0 && getOwnedTenant(tenantId, landlord.getLandlordId()) == null) {
-            throw new IllegalArgumentException("Tenant not found for this landlord.");
+            throw new IllegalArgumentException("Tenant " + DisplayIdFormatter.formatTenantId(tenantId) + " not found for this landlord.");
         }
         String title = requiredText("Title: ");
         String message = requiredText("Description/message: ");
@@ -1461,17 +1582,19 @@ public class RentProofConsole {
                 ReminderService.STATUS_PENDING
         );
         int reminderId = REMINDER_SERVICE.createReminder(reminder);
-        System.out.println("Reminder added with ID " + reminderId + ".");
+        ConsoleUI.printSuccess("Reminder added with ID " + DisplayIdFormatter.formatReminderId(reminderId) + ".");
     }
 
     private static void viewReminders() {
         Landlord landlord = requireLogin();
+        ConsoleUI.printSubHeader("ALL REMINDERS");
         ArrayList<Reminder> list = REMINDER_SERVICE.getRemindersByLandlord(landlord.getLandlordId());
         printReminderList(list, "No reminders found.");
     }
 
     private static void searchReminders() {
         Landlord landlord = requireLogin();
+        ConsoleUI.printSubHeader("SEARCH REMINDERS");
         String keyword = requiredText("Search reminders by title, message, type, status, or tenant: ");
         ArrayList<Reminder> list = REMINDER_SERVICE.searchReminders(landlord.getLandlordId(), keyword);
         printReminderList(list, "No matching reminders.");
@@ -1481,38 +1604,44 @@ public class RentProofConsole {
         Landlord landlord = requireLogin();
         ArrayList<Reminder> overdue = REMINDER_SERVICE.getOverdueReminders(landlord.getLandlordId());
         ArrayList<Reminder> upcoming = REMINDER_SERVICE.getUpcomingReminders(landlord.getLandlordId(), 7);
-        System.out.println("\n--- Overdue Reminders ---");
+        ConsoleUI.printSubHeader("OVERDUE REMINDERS");
         printReminderList(overdue, "No overdue reminders.");
-        System.out.println("\n--- Upcoming Reminders (Next 7 Days) ---");
+        ConsoleUI.printSubHeader("UPCOMING REMINDERS (NEXT 7 DAYS)");
         printReminderList(upcoming, "No upcoming reminders in the next 7 days.");
     }
 
     private static void printReminderList(ArrayList<Reminder> list, String emptyMessage) {
         if (list.isEmpty()) {
-            System.out.println(emptyMessage);
+            ConsoleUI.printInfo(emptyMessage);
             return;
         }
         for (int i = 0; i < list.size(); i++) {
             Reminder r = list.get(i);
-            String target = r.getTenantName() != null ? r.getTenantName() : "General";
-            System.out.printf("#%d | due %s | %s | %s | tenant %s%n",
-                    r.getReminderId(), r.getDueDate(), r.getReminderType(),
-                    r.getReminderStatus(), target);
-            System.out.println("  " + r.getTitle() + ": " + r.getMessage());
+            String target = (r.getTenantId() != null && r.getTenantId() > 0)
+                    ? DisplayIdFormatter.formatTenantId(r.getTenantId()) + " (" + valueOrDash(r.getTenantName()) + ")"
+                    : "General";
+            ConsoleUI.printCardHeader(DisplayIdFormatter.formatReminderId(r.getReminderId())
+                    + " | " + r.getTitle() + " [" + r.getReminderStatus() + "]");
+            ConsoleUI.printCardField("Due Date", String.valueOf(r.getDueDate()));
+            ConsoleUI.printCardField("Type", r.getReminderType());
+            ConsoleUI.printCardField("Target Tenant", target);
+            ConsoleUI.printCardField("Message", r.getMessage());
+            ConsoleUI.printCardFooter();
         }
     }
 
     private static void updateReminder() throws SQLException {
         Landlord landlord = requireLogin();
-        int reminderId = readPositiveInt("Reminder ID: ");
+        ConsoleUI.printSubHeader("UPDATE REMINDER");
+        int reminderId = readReminderId("Reminder ID");
         Reminder existing = REMINDER_SERVICE.getReminderById(reminderId);
         if (existing == null || existing.getLandlordId() != landlord.getLandlordId()) {
-            System.out.println("Reminder not found for this landlord.");
+            ConsoleUI.printError("Reminder " + DisplayIdFormatter.formatReminderId(reminderId) + " not found for this landlord.");
             return;
         }
-        int tenantId = readOptionalPositiveInt("Tenant ID (0 for a general reminder): ");
+        int tenantId = readOptionalTenantId("Tenant ID");
         if (tenantId > 0 && getOwnedTenant(tenantId, landlord.getLandlordId()) == null) {
-            throw new IllegalArgumentException("Tenant not found for this landlord.");
+            throw new IllegalArgumentException("Tenant " + DisplayIdFormatter.formatTenantId(tenantId) + " not found for this landlord.");
         }
         existing.setTenantId(tenantId > 0 ? tenantId : null);
         existing.setTitle(requiredText("Updated title: "));
@@ -1520,34 +1649,40 @@ public class RentProofConsole {
         existing.setDueDate(readDate("Updated due date (YYYY-MM-DD): "));
         existing.setReminderType(readChoice("Reminder type", REMINDER_TYPES));
         existing.setReminderStatus(readChoice("Reminder status", REMINDER_STATUSES));
-        System.out.println(REMINDER_SERVICE.updateReminder(existing)
-                ? "Reminder updated."
-                : "Reminder was not updated.");
+        if (REMINDER_SERVICE.updateReminder(existing)) {
+            ConsoleUI.printSuccess("Reminder " + DisplayIdFormatter.formatReminderId(reminderId) + " updated.");
+        } else {
+            ConsoleUI.printWarning("Reminder was not updated.");
+        }
     }
 
     private static void deleteReminder() throws SQLException {
         Landlord landlord = requireLogin();
-        int reminderId = readPositiveInt("Reminder ID to delete: ");
+        ConsoleUI.printSubHeader("DELETE REMINDER");
+        int reminderId = readReminderId("Reminder ID to delete");
         Reminder existing = REMINDER_SERVICE.getReminderById(reminderId);
         if (existing == null || existing.getLandlordId() != landlord.getLandlordId()) {
-            System.out.println("Reminder not found for this landlord.");
+            ConsoleUI.printError("Reminder " + DisplayIdFormatter.formatReminderId(reminderId) + " not found for this landlord.");
             return;
         }
-        if (!confirm("Delete this reminder? (y/N): ")) {
-            System.out.println("Deletion cancelled.");
+        if (!confirm("Delete reminder " + DisplayIdFormatter.formatReminderId(reminderId) + "? (y/N): ")) {
+            ConsoleUI.printInfo("Deletion cancelled.");
             return;
         }
-        System.out.println(REMINDER_SERVICE.deleteReminder(reminderId)
-                ? "Reminder deleted."
-                : "Reminder was not deleted.");
+        if (REMINDER_SERVICE.deleteReminder(reminderId)) {
+            ConsoleUI.printSuccess("Reminder " + DisplayIdFormatter.formatReminderId(reminderId) + " deleted.");
+        } else {
+            ConsoleUI.printWarning("Reminder was not deleted.");
+        }
     }
 
     private static void toggleReminderStatus() throws SQLException {
         Landlord landlord = requireLogin();
-        int reminderId = readPositiveInt("Reminder ID: ");
+        ConsoleUI.printSubHeader("TOGGLE REMINDER STATUS");
+        int reminderId = readReminderId("Reminder ID");
         Reminder existing = REMINDER_SERVICE.getReminderById(reminderId);
         if (existing == null || existing.getLandlordId() != landlord.getLandlordId()) {
-            System.out.println("Reminder not found for this landlord.");
+            ConsoleUI.printError("Reminder " + DisplayIdFormatter.formatReminderId(reminderId) + " not found for this landlord.");
             return;
         }
         String current = existing.getReminderStatus();
@@ -1559,9 +1694,12 @@ public class RentProofConsole {
         } else {
             next = ReminderService.STATUS_PENDING;
         }
-        System.out.println(REMINDER_SERVICE.updateStatus(reminderId, next)
-                ? "Reminder status changed from " + current + " to " + next + "."
-                : "Reminder status was not changed.");
+        if (REMINDER_SERVICE.updateStatus(reminderId, next)) {
+            ConsoleUI.printSuccess("Reminder " + DisplayIdFormatter.formatReminderId(reminderId)
+                    + " status changed from " + current + " to " + next + ".");
+        } else {
+            ConsoleUI.printWarning("Reminder status was not changed.");
+        }
     }
 
     // =========================================================================
@@ -1571,98 +1709,138 @@ public class RentProofConsole {
     private static void showPortfolioOverview() {
         Landlord landlord = requireLogin();
         DashboardStats stats = DASHBOARD_SERVICE.getStats(landlord.getLandlordId());
-        System.out.println("\n--- Portfolio Overview ---");
-        System.out.println("Total Properties : " + stats.getTotalProperties());
-        System.out.println("Total Rooms      : " + stats.getTotalRooms());
-        System.out.println("Occupied Rooms   : " + stats.getOccupiedRooms());
-        System.out.println("Vacant Rooms     : " + stats.getVacantRooms());
-        System.out.println("Total Tenants    : " + stats.getTotalTenants());
-        System.out.printf(Locale.ROOT, "Rent Collected   : %.2f%n", stats.getRentCollected());
-        System.out.printf(Locale.ROOT, "Pending/Overdue  : %.2f%n", stats.getPendingRent());
+        ConsoleUI.printCardHeader("PORTFOLIO OVERVIEW (" + DisplayIdFormatter.formatLandlordId(landlord.getLandlordId()) + ")");
+        ConsoleUI.printCardField("Total Properties", String.valueOf(stats.getTotalProperties()));
+        ConsoleUI.printCardField("Total Rooms", String.valueOf(stats.getTotalRooms()));
+        ConsoleUI.printCardField("Occupied Rooms", String.valueOf(stats.getOccupiedRooms()));
+        ConsoleUI.printCardField("Vacant Rooms", String.valueOf(stats.getVacantRooms()));
+        ConsoleUI.printCardField("Total Tenants", String.valueOf(stats.getTotalTenants()));
+        ConsoleUI.printCardField("Rent Collected", String.format(Locale.ROOT, "Rs. %.2f", stats.getRentCollected()));
+        ConsoleUI.printCardField("Pending/Overdue", String.format(Locale.ROOT, "Rs. %.2f", stats.getPendingRent()));
+        ConsoleUI.printCardFooter();
     }
 
     private static void showPropertyBreakdown() {
         Landlord landlord = requireLogin();
+        ConsoleUI.printSubHeader("PROPERTY OCCUPANCY BREAKDOWN");
         ArrayList<PropertyOverviewDTO> list = DASHBOARD_SERVICE.getPropertyOverview(landlord.getLandlordId());
         if (list.isEmpty()) {
-            System.out.println("No properties found.");
+            ConsoleUI.printInfo("No properties found.");
             return;
         }
-        System.out.println("\n--- Property Occupancy Breakdown ---");
+        List<String[]> rows = new ArrayList<>();
         for (int i = 0; i < list.size(); i++) {
             PropertyOverviewDTO p = list.get(i);
-            System.out.printf("#%d | %s (%s) | %s | Rooms: %d (Occupied: %d, Vacant: %d)%n",
-                    p.getPropertyId(), p.getPropertyName(), p.getPropertyType(), p.getLocation(),
-                    p.getTotalRooms(), p.getOccupiedRooms(), p.getVacantRooms());
+            rows.add(new String[]{
+                    DisplayIdFormatter.formatPropertyId(p.getPropertyId()),
+                    p.getPropertyName(),
+                    p.getPropertyType(),
+                    p.getLocation(),
+                    String.valueOf(p.getTotalRooms()),
+                    String.valueOf(p.getOccupiedRooms()),
+                    String.valueOf(p.getVacantRooms())
+            });
         }
+        ConsoleUI.printTable(
+                new String[]{"Property ID", "Property Name", "Type", "Location", "Total", "Occupied", "Vacant"},
+                rows);
     }
 
     private static void showPaymentsReport() {
         Landlord landlord = requireLogin();
         ArrayList<PaymentRecordDTO> recent = DASHBOARD_SERVICE.getRecentPayments(landlord.getLandlordId(), 5);
         ArrayList<PaymentRecordDTO> pending = DASHBOARD_SERVICE.getPendingRent(landlord.getLandlordId());
-        System.out.println("\n--- Recent Payments (Top 5) ---");
+        ConsoleUI.printSubHeader("RECENT PAYMENTS (TOP 5)");
         if (recent.isEmpty()) {
-            System.out.println("No payment records.");
+            ConsoleUI.printInfo("No payment records.");
         } else {
+            List<String[]> recentRows = new ArrayList<>();
             for (int i = 0; i < recent.size(); i++) {
                 PaymentRecordDTO pr = recent.get(i);
-                System.out.printf(Locale.ROOT, "#%d | %s | %s | %.2f | %s | %s | %s%n",
-                        pr.getPaymentId(), pr.getTenantName(), pr.getPropertyName(),
-                        pr.getAmount(), pr.getPaymentDate(), pr.getPaymentMonth(), pr.getPaymentStatus());
+                recentRows.add(new String[]{
+                        DisplayIdFormatter.formatPaymentId(pr.getPaymentId()),
+                        pr.getTenantName(),
+                        pr.getPropertyName(),
+                        String.format(Locale.ROOT, "Rs. %.2f", pr.getAmount()),
+                        String.valueOf(pr.getPaymentDate()),
+                        pr.getPaymentMonth(),
+                        pr.getPaymentStatus()
+                });
             }
+            ConsoleUI.printTable(
+                    new String[]{"Payment ID", "Tenant", "Property", "Amount", "Date", "Month", "Status"},
+                    recentRows);
         }
-        System.out.println("\n--- Pending / Overdue Rent ---");
+        ConsoleUI.printSubHeader("PENDING / OVERDUE RENT");
         if (pending.isEmpty()) {
-            System.out.println("No pending or overdue rent records.");
+            ConsoleUI.printInfo("No pending or overdue rent records.");
         } else {
+            List<String[]> pendingRows = new ArrayList<>();
             for (int i = 0; i < pending.size(); i++) {
                 PaymentRecordDTO pr = pending.get(i);
-                System.out.printf(Locale.ROOT, "#%d | %s | %s | %.2f | %s | %s | %s%n",
-                        pr.getPaymentId(), pr.getTenantName(), pr.getPropertyName(),
-                        pr.getAmount(), pr.getPaymentDate(), pr.getPaymentMonth(), pr.getPaymentStatus());
+                pendingRows.add(new String[]{
+                        DisplayIdFormatter.formatPaymentId(pr.getPaymentId()),
+                        pr.getTenantName(),
+                        pr.getPropertyName(),
+                        String.format(Locale.ROOT, "Rs. %.2f", pr.getAmount()),
+                        String.valueOf(pr.getPaymentDate()),
+                        pr.getPaymentMonth(),
+                        pr.getPaymentStatus()
+                });
             }
+            ConsoleUI.printTable(
+                    new String[]{"Payment ID", "Tenant", "Property", "Amount", "Date", "Month", "Status"},
+                    pendingRows);
         }
     }
 
     private static void showUpcomingRemindersReport() {
         Landlord landlord = requireLogin();
+        ConsoleUI.printSubHeader("UPCOMING REMINDERS REPORT");
         ArrayList<ReminderDTO> upcoming = DASHBOARD_SERVICE.getUpcomingReminders(landlord.getLandlordId(), 10);
-        System.out.println("\n--- Upcoming Reminders ---");
         if (upcoming.isEmpty()) {
-            System.out.println("No upcoming reminders.");
+            ConsoleUI.printInfo("No upcoming reminders.");
             return;
         }
+        List<String[]> rows = new ArrayList<>();
         for (int i = 0; i < upcoming.size(); i++) {
             ReminderDTO r = upcoming.get(i);
-            System.out.printf("#%d | [%s] %s | %s | Due: %s | %s%n",
-                    r.getReminderId(), r.getReminderType(), r.getTitle(),
-                    r.getRelatedTo(), r.getDueDate(), r.getReminderStatus());
+            rows.add(new String[]{
+                    DisplayIdFormatter.formatReminderId(r.getReminderId()),
+                    r.getReminderType(),
+                    r.getTitle(),
+                    r.getRelatedTo(),
+                    String.valueOf(r.getDueDate()),
+                    r.getReminderStatus()
+            });
         }
+        ConsoleUI.printTable(new String[]{"Reminder ID", "Type", "Title", "Related To", "Due Date", "Status"}, rows);
     }
 
     private static void showPaymentStatistics() {
         Landlord landlord = requireLogin();
         Map<String, Object> stats = PAYMENT_SERVICE.getDashboardStats(landlord.getLandlordId());
-        System.out.println("\n--- Payment Statistics ---");
-        System.out.printf(Locale.ROOT, "Total Rent Collected : %.2f%n",
-                ((Number) stats.get("totalRentCollected")).doubleValue());
-        System.out.println("Paid Payments        : " + stats.get("successfulPaymentCount"));
-        System.out.println("Pending Payments     : " + stats.get("pendingPaymentCount"));
-        System.out.println("Overdue Payments     : " + stats.get("overduePaymentCount"));
-        System.out.printf(Locale.ROOT, "Overdue Amount       : %.2f%n",
-                ((Number) stats.get("overdueAmount")).doubleValue());
+        ConsoleUI.printCardHeader("PAYMENT STATISTICS");
+        ConsoleUI.printCardField("Rent Collected", String.format(Locale.ROOT, "Rs. %.2f",
+                ((Number) stats.get("totalRentCollected")).doubleValue()));
+        ConsoleUI.printCardField("Paid Payments", String.valueOf(stats.get("successfulPaymentCount")));
+        ConsoleUI.printCardField("Pending Payments", String.valueOf(stats.get("pendingPaymentCount")));
+        ConsoleUI.printCardField("Overdue Payments", String.valueOf(stats.get("overduePaymentCount")));
+        ConsoleUI.printCardField("Overdue Amount", String.format(Locale.ROOT, "Rs. %.2f",
+                ((Number) stats.get("overdueAmount")).doubleValue()));
+        ConsoleUI.printCardFooter();
     }
 
     private static void showReminderStatistics() {
         Landlord landlord = requireLogin();
         Map<String, Integer> stats = REMINDER_SERVICE.calculateReminderStats(landlord.getLandlordId());
-        System.out.println("\n--- Reminder Statistics ---");
-        System.out.println("Total Reminders     : " + stats.get("total"));
-        System.out.println("Pending / Active    : " + stats.get("pending"));
-        System.out.println("Upcoming (7 days)   : " + stats.get("upcoming"));
-        System.out.println("Overdue             : " + stats.get("overdue"));
-        System.out.println("Completed/Resolved  : " + stats.get("completed"));
+        ConsoleUI.printCardHeader("REMINDER STATISTICS");
+        ConsoleUI.printCardField("Total Reminders", String.valueOf(stats.get("total")));
+        ConsoleUI.printCardField("Pending / Active", String.valueOf(stats.get("pending")));
+        ConsoleUI.printCardField("Upcoming (7 Days)", String.valueOf(stats.get("upcoming")));
+        ConsoleUI.printCardField("Overdue", String.valueOf(stats.get("overdue")));
+        ConsoleUI.printCardField("Completed/Resolved", String.valueOf(stats.get("completed")));
+        ConsoleUI.printCardFooter();
     }
 
     // =========================================================================
@@ -1682,14 +1860,15 @@ public class RentProofConsole {
 
     private static void submitConnectionRequest() throws SQLException {
         Landlord landlord = requireLogin();
-        int tenantId = readPositiveInt("Tenant ID: ");
+        ConsoleUI.printSubHeader("SUBMIT CONNECTION REQUEST");
+        int tenantId = readTenantId("Tenant ID");
         Tenant tenant = getOwnedTenant(tenantId, landlord.getLandlordId());
         if (tenant == null) {
-            throw new IllegalArgumentException("Tenant not found for this landlord.");
+            throw new IllegalArgumentException("Tenant " + DisplayIdFormatter.formatTenantId(tenantId) + " not found for this landlord.");
         }
-        int propertyId = readPositiveInt("Target Property ID: ");
+        int propertyId = readPropertyId("Target Property ID");
         requireOwnedProperty(propertyId, landlord.getLandlordId());
-        int roomId = readPositiveInt("Target Vacant Room ID: ");
+        int roomId = readRoomId("Target Vacant Room ID");
         RoomDetails room = requireOwnedRoom(roomId, landlord.getLandlordId(), true);
         if (room.propertyId != propertyId) {
             throw new IllegalArgumentException("The selected room does not belong to that property.");
@@ -1699,56 +1878,71 @@ public class RentProofConsole {
         ConnectionRequest request = new ConnectionRequest(
                 tenantId, landlord.getLandlordId(), propertyId, roomId, requestDate, remarks);
         int requestId = CONNECTION_SERVICE.submitConnectionRequest(request);
-        System.out.println("Connection request created with ID #" + requestId + " (Status: PENDING).");
+        ConsoleUI.printSuccess("Connection request created as "
+                + DisplayIdFormatter.formatConnectionRequestId(requestId) + " (Status: PENDING).");
     }
 
     private static void approveConnectionRequest() throws SQLException {
         Landlord landlord = requireLogin();
-        int requestId = readPositiveInt("Connection Request ID to approve: ");
+        ConsoleUI.printSubHeader("APPROVE CONNECTION REQUEST");
+        int requestId = readConnectionRequestId("Connection Request ID to approve");
         Date moveIn = readDateOrDefault("Move-in date (YYYY-MM-DD, Enter for today): ");
         Double rent = readOptionalNonNegativeMoney("Agreed monthly rent (Enter for room default): ");
         boolean approved = CONNECTION_SERVICE.approveConnectionRequest(
                 requestId, landlord.getLandlordId(), moveIn, rent);
-        System.out.println(approved
-                ? "Request #" + requestId + " APPROVED. Room marked Occupied and tenant activated."
-                : "Approval did not complete.");
+        if (approved) {
+            ConsoleUI.printSuccess("Request " + DisplayIdFormatter.formatConnectionRequestId(requestId)
+                    + " APPROVED. Room marked Occupied and tenant activated.");
+        } else {
+            ConsoleUI.printWarning("Approval did not complete.");
+        }
     }
 
     private static void rejectConnectionRequest() throws SQLException {
         Landlord landlord = requireLogin();
-        int requestId = readPositiveInt("Connection Request ID to reject: ");
+        ConsoleUI.printSubHeader("REJECT CONNECTION REQUEST");
+        int requestId = readConnectionRequestId("Connection Request ID to reject");
         String reason = requiredText("Rejection reason: ");
         boolean rejected = CONNECTION_SERVICE.rejectConnectionRequest(
                 requestId, landlord.getLandlordId(), reason);
-        System.out.println(rejected ? "Request #" + requestId + " REJECTED." : "Rejection failed.");
+        if (rejected) {
+            ConsoleUI.printSuccess("Request " + DisplayIdFormatter.formatConnectionRequestId(requestId) + " REJECTED.");
+        } else {
+            ConsoleUI.printWarning("Rejection failed.");
+        }
     }
 
     private static void viewConnectionRequestSummary() throws SQLException {
         Landlord landlord = requireLogin();
         HashMap<String, Integer> summary = CONNECTION_SERVICE.getRequestStatusSummary(landlord.getLandlordId());
-        System.out.println("\n--- Connection Request Summary ---");
+        ConsoleUI.printCardHeader("CONNECTION REQUEST SUMMARY");
         for (Map.Entry<String, Integer> entry : summary.entrySet()) {
-            System.out.println("  " + entry.getKey() + ": " + entry.getValue());
+            ConsoleUI.printCardField(entry.getKey(), String.valueOf(entry.getValue()));
         }
+        ConsoleUI.printCardFooter();
     }
 
     private static void printConnectionRequests(ArrayList<ConnectionRequest> requests) {
         if (requests.isEmpty()) {
-            System.out.println("No connection requests found.");
+            ConsoleUI.printInfo("No connection requests found.");
             return;
         }
         for (int i = 0; i < requests.size(); i++) {
             ConnectionRequest r = requests.get(i);
-            System.out.printf("#%d | Status: %s | Date: %s%n",
-                    r.getRequestId(), r.getRequestStatus(), r.getRequestDate());
-            System.out.printf("  Tenant: %s (#%d) | Phone: %s | Email: %s%n",
-                    r.getTenantName(), r.getTenantId(), r.getTenantPhone(), r.getTenantEmail());
-            System.out.printf(Locale.ROOT, "  Target: %s (#%d) -> Room %s (#%d, %s, Rent %.2f)%n",
-                    r.getPropertyName(), r.getPropertyId(), r.getRoomNumber(), r.getRoomId(),
-                    r.getRoomStatus(), r.getRoomMonthlyRent());
+            ConsoleUI.printCardHeader(DisplayIdFormatter.formatConnectionRequestId(r.getRequestId())
+                    + " | Status: " + r.getRequestStatus() + " | Date: " + r.getRequestDate());
+            ConsoleUI.printCardField("Tenant", DisplayIdFormatter.formatTenantId(r.getTenantId())
+                    + " - " + valueOrDash(r.getTenantName()));
+            ConsoleUI.printCardField("Contact", valueOrDash(r.getTenantPhone()) + " | " + valueOrDash(r.getTenantEmail()));
+            ConsoleUI.printCardField("Property", DisplayIdFormatter.formatPropertyId(r.getPropertyId())
+                    + " - " + valueOrDash(r.getPropertyName()));
+            ConsoleUI.printCardField("Target Room", DisplayIdFormatter.formatRoomId(r.getRoomId())
+                    + " (" + valueOrDash(r.getRoomNumber()) + ", " + valueOrDash(r.getRoomStatus())
+                    + ", Rs. " + String.format(Locale.ROOT, "%.2f", r.getRoomMonthlyRent()) + ")");
             if (r.getRemarks() != null && !r.getRemarks().isEmpty()) {
-                System.out.println("  Remarks: " + r.getRemarks());
+                ConsoleUI.printCardField("Remarks", r.getRemarks());
             }
+            ConsoleUI.printCardFooter();
         }
     }
 
@@ -1758,67 +1952,82 @@ public class RentProofConsole {
 
     private static void viewLandlordComplaints() throws SQLException {
         Landlord landlord = requireLogin();
+        ConsoleUI.printSubHeader("ALL MAINTENANCE COMPLAINTS");
         printComplaints(COMPLAINT_SERVICE.getComplaintsForLandlord(landlord.getLandlordId()));
     }
 
     private static void submitMaintenanceComplaint() throws SQLException {
         Landlord landlord = requireLogin();
-        int tenantId = readPositiveInt("Tenant ID: ");
+        ConsoleUI.printSubHeader("SUBMIT MAINTENANCE COMPLAINT");
+        int tenantId = readTenantId("Tenant ID");
         Tenant tenant = getOwnedTenant(tenantId, landlord.getLandlordId());
         if (tenant == null) {
-            throw new IllegalArgumentException("Tenant not found for this landlord.");
+            throw new IllegalArgumentException("Tenant " + DisplayIdFormatter.formatTenantId(tenantId) + " not found for this landlord.");
         }
         String category = readChoice("Category", MaintenanceComplaintService.ALLOWED_CATEGORIES);
         String description = requiredText("Description (min 5 chars): ");
         Date submissionDate = readDateOrDefault("Submission date (YYYY-MM-DD, Enter for today): ");
         int cid = COMPLAINT_SERVICE.submitComplaintForTenant(tenantId, category, description, submissionDate);
-        System.out.println("Maintenance complaint submitted with ID #" + cid + ".");
+        ConsoleUI.printSuccess("Maintenance complaint submitted as "
+                + DisplayIdFormatter.formatComplaintId(cid) + ".");
     }
 
     private static void viewTenantComplaints() throws SQLException {
         Landlord landlord = requireLogin();
-        int tenantId = readPositiveInt("Tenant ID: ");
+        ConsoleUI.printSubHeader("COMPLAINTS BY TENANT");
+        int tenantId = readTenantId("Tenant ID");
         Tenant tenant = getOwnedTenant(tenantId, landlord.getLandlordId());
         if (tenant == null) {
-            throw new IllegalArgumentException("Tenant not found for this landlord.");
+            throw new IllegalArgumentException("Tenant " + DisplayIdFormatter.formatTenantId(tenantId) + " not found for this landlord.");
         }
         printComplaints(COMPLAINT_SERVICE.getComplaintsForTenant(tenantId));
     }
 
     private static void updateComplaintStatus() throws SQLException {
         Landlord landlord = requireLogin();
-        int complaintId = readPositiveInt("Complaint ID: ");
+        ConsoleUI.printSubHeader("UPDATE COMPLAINT STATUS");
+        int complaintId = readComplaintId("Complaint ID");
         String newStatus = readChoice("Complaint status", MaintenanceComplaintService.ALLOWED_STATUSES);
         String notes = optionalText("Resolution notes (optional): ");
         boolean updated = COMPLAINT_SERVICE.updateComplaintStatus(
                 complaintId, landlord.getLandlordId(), newStatus, notes);
-        System.out.println(updated
-                ? "Complaint #" + complaintId + " updated to " + newStatus + "."
-                : "Complaint was not updated.");
+        if (updated) {
+            ConsoleUI.printSuccess("Complaint " + DisplayIdFormatter.formatComplaintId(complaintId)
+                    + " updated to " + newStatus + ".");
+        } else {
+            ConsoleUI.printWarning("Complaint was not updated.");
+        }
     }
 
     private static void viewComplaintSummary() throws SQLException {
         Landlord landlord = requireLogin();
-        System.out.println("\n--- Complaint Summary ---");
-        System.out.println("Status Summary    : " + COMPLAINT_SERVICE.getStatusSummary(landlord.getLandlordId()));
-        System.out.println("Category Breakdown: " + COMPLAINT_SERVICE.getCategoryBreakdown(landlord.getLandlordId()));
+        ConsoleUI.printCardHeader("MAINTENANCE COMPLAINT SUMMARY");
+        ConsoleUI.printCardField("Status Summary", String.valueOf(COMPLAINT_SERVICE.getStatusSummary(landlord.getLandlordId())));
+        ConsoleUI.printCardField("Category Breakdown", String.valueOf(COMPLAINT_SERVICE.getCategoryBreakdown(landlord.getLandlordId())));
+        ConsoleUI.printCardFooter();
     }
 
     private static void printComplaints(ArrayList<MaintenanceComplaint> list) {
         if (list.isEmpty()) {
-            System.out.println("No maintenance complaints found.");
+            ConsoleUI.printInfo("No maintenance complaints found.");
             return;
         }
         for (int i = 0; i < list.size(); i++) {
             MaintenanceComplaint c = list.get(i);
-            System.out.printf("#%d | %s | %s | Submitted: %s%n",
-                    c.getComplaintId(), c.getComplaintStatus(), c.getCategory(), c.getSubmissionDate());
-            System.out.printf("  Property: %s | Room: %s | Tenant: %s%n",
-                    c.getPropertyName(), c.getRoomNumber(), c.getTenantName());
-            System.out.println("  Description: " + c.getDescription());
+            ConsoleUI.printCardHeader(DisplayIdFormatter.formatComplaintId(c.getComplaintId())
+                    + " | " + c.getCategory() + " [" + c.getComplaintStatus() + "]");
+            ConsoleUI.printCardField("Submitted Date", String.valueOf(c.getSubmissionDate()));
+            ConsoleUI.printCardField("Tenant", DisplayIdFormatter.formatTenantId(c.getTenantId())
+                    + " - " + valueOrDash(c.getTenantName()));
+            ConsoleUI.printCardField("Property / Room", valueOrDash(c.getPropertyName())
+                    + " (" + DisplayIdFormatter.formatPropertyId(c.getPropertyId()) + ")"
+                    + " / Room " + valueOrDash(c.getRoomNumber())
+                    + " (" + DisplayIdFormatter.formatRoomId(c.getRoomId()) + ")");
+            ConsoleUI.printCardField("Description", c.getDescription());
             if (c.getResolutionNotes() != null && !c.getResolutionNotes().isEmpty()) {
-                System.out.println("  Resolution Notes: " + c.getResolutionNotes());
+                ConsoleUI.printCardField("Resolution Notes", c.getResolutionNotes());
             }
+            ConsoleUI.printCardFooter();
         }
     }
 
@@ -1828,10 +2037,11 @@ public class RentProofConsole {
 
     private static void createRentalAgreement() throws SQLException {
         Landlord landlord = requireLogin();
-        int tenantId = readPositiveInt("Tenant ID: ");
+        ConsoleUI.printSubHeader("CREATE RENTAL AGREEMENT");
+        int tenantId = readTenantId("Tenant ID");
         Tenant tenant = getOwnedTenant(tenantId, landlord.getLandlordId());
         if (tenant == null) {
-            throw new IllegalArgumentException("Tenant not found for this landlord.");
+            throw new IllegalArgumentException("Tenant " + DisplayIdFormatter.formatTenantId(tenantId) + " not found for this landlord.");
         }
         Date start = readDate("Start date (YYYY-MM-DD): ");
         Date end = readDate("End date (YYYY-MM-DD): ");
@@ -1839,57 +2049,74 @@ public class RentProofConsole {
         String terms = optionalText("Terms summary (optional): ");
         int aid = AGREEMENT_SERVICE.createAgreementForTenant(
                 landlord.getLandlordId(), tenantId, start, end, status, terms);
-        System.out.println("Rental agreement created with ID #" + aid + ".");
+        ConsoleUI.printSuccess("Rental agreement created as " + DisplayIdFormatter.formatAgreementId(aid) + ".");
     }
 
     private static void viewLandlordAgreements() throws SQLException {
         Landlord landlord = requireLogin();
+        ConsoleUI.printSubHeader("ALL RENTAL AGREEMENTS");
         printAgreements(AGREEMENT_SERVICE.getAgreementsForLandlord(landlord.getLandlordId()));
     }
 
     private static void updateAgreementStatus() throws SQLException {
         Landlord landlord = requireLogin();
-        int agreementId = readPositiveInt("Agreement ID: ");
+        ConsoleUI.printSubHeader("UPDATE AGREEMENT STATUS");
+        int agreementId = readAgreementId("Agreement ID");
         String nextStatus = readChoice("Agreement status", RentalAgreementService.ALLOWED_STATUSES);
         boolean updated = AGREEMENT_SERVICE.updateAgreementStatus(
                 agreementId, landlord.getLandlordId(), nextStatus);
-        System.out.println(updated
-                ? "Agreement #" + agreementId + " updated to " + nextStatus + "."
-                : "Agreement was not updated.");
+        if (updated) {
+            ConsoleUI.printSuccess("Agreement " + DisplayIdFormatter.formatAgreementId(agreementId)
+                    + " updated to " + nextStatus + ".");
+        } else {
+            ConsoleUI.printWarning("Agreement was not updated.");
+        }
     }
 
     private static void viewTenantAgreements() throws SQLException {
         Landlord landlord = requireLogin();
-        int tenantId = readPositiveInt("Tenant ID: ");
+        ConsoleUI.printSubHeader("AGREEMENTS BY TENANT");
+        int tenantId = readTenantId("Tenant ID");
         Tenant tenant = getOwnedTenant(tenantId, landlord.getLandlordId());
         if (tenant == null) {
-            throw new IllegalArgumentException("Tenant not found for this landlord.");
+            throw new IllegalArgumentException("Tenant " + DisplayIdFormatter.formatTenantId(tenantId) + " not found for this landlord.");
         }
         printAgreements(AGREEMENT_SERVICE.getAgreementsForTenant(tenantId));
     }
 
     private static void viewAgreementSummary() throws SQLException {
         Landlord landlord = requireLogin();
-        System.out.println("\n--- Rental Agreement Summary ---");
-        System.out.println(AGREEMENT_SERVICE.getAgreementStatusSummary(landlord.getLandlordId()));
+        HashMap<String, Integer> summary = AGREEMENT_SERVICE.getAgreementStatusSummary(landlord.getLandlordId());
+        ConsoleUI.printCardHeader("RENTAL AGREEMENT SUMMARY");
+        for (Map.Entry<String, Integer> entry : summary.entrySet()) {
+            ConsoleUI.printCardField(entry.getKey(), String.valueOf(entry.getValue()));
+        }
+        ConsoleUI.printCardFooter();
     }
 
     private static void printAgreements(ArrayList<RentalAgreement> agreements) {
         if (agreements.isEmpty()) {
-            System.out.println("No rental agreement records found.");
+            ConsoleUI.printInfo("No rental agreement records found.");
             return;
         }
         for (int i = 0; i < agreements.size(); i++) {
             RentalAgreement a = agreements.get(i);
-            System.out.printf("#%d | Status: %s | %s to %s%n",
-                    a.getAgreementId(), a.getAgreementStatus(), a.getStartDate(), a.getEndDate());
-            System.out.printf("  Property: %s | Room: %s | Tenant: %s | Landlord: %s%n",
-                    a.getPropertyName(), a.getRoomNumber(), a.getTenantName(), a.getLandlordName());
-            System.out.printf(Locale.ROOT, "  Monthly Rent: %.2f | Security Deposit: %.2f%n",
-                    a.getMonthlyRent(), a.getSecurityDeposit());
+            ConsoleUI.printCardHeader(DisplayIdFormatter.formatAgreementId(a.getAgreementId())
+                    + " | Status: " + a.getAgreementStatus() + " | Term: " + a.getStartDate() + " to " + a.getEndDate());
+            ConsoleUI.printCardField("Tenant", DisplayIdFormatter.formatTenantId(a.getTenantId())
+                    + " - " + valueOrDash(a.getTenantName()));
+            ConsoleUI.printCardField("Landlord", DisplayIdFormatter.formatLandlordId(a.getLandlordId())
+                    + " - " + valueOrDash(a.getLandlordName()));
+            ConsoleUI.printCardField("Property / Room", valueOrDash(a.getPropertyName())
+                    + " (" + DisplayIdFormatter.formatPropertyId(a.getPropertyId()) + ")"
+                    + " / Room " + valueOrDash(a.getRoomNumber())
+                    + " (" + DisplayIdFormatter.formatRoomId(a.getRoomId()) + ")");
+            ConsoleUI.printCardField("Monthly Rent", String.format(Locale.ROOT, "Rs. %.2f", a.getMonthlyRent()));
+            ConsoleUI.printCardField("Security Deposit", String.format(Locale.ROOT, "Rs. %.2f", a.getSecurityDeposit()));
             if (a.getTermsSummary() != null && !a.getTermsSummary().isEmpty()) {
-                System.out.println("  Terms: " + a.getTermsSummary());
+                ConsoleUI.printCardField("Terms Summary", a.getTermsSummary());
             }
+            ConsoleUI.printCardFooter();
         }
     }
 
@@ -1907,11 +2134,12 @@ public class RentProofConsole {
 
     private static void uploadVerificationPhoto(String inspectionType) throws SQLException, IOException {
         Landlord landlord = requireLogin();
-        int roomId = readPositiveInt("Room ID: ");
+        ConsoleUI.printSubHeader("UPLOAD " + inspectionType + " PHOTO");
+        int roomId = readRoomId("Room ID");
         requireOwnedRoom(roomId, landlord.getLandlordId(), false);
-        int tenantId = readOptionalPositiveInt("Tenant ID (0 if none): ");
+        int tenantId = readOptionalTenantId("Tenant ID");
         if (tenantId > 0 && getOwnedTenant(tenantId, landlord.getLandlordId()) == null) {
-            throw new IllegalArgumentException("Tenant not found for this landlord.");
+            throw new IllegalArgumentException("Tenant " + DisplayIdFormatter.formatTenantId(tenantId) + " not found for this landlord.");
         }
         String sourcePath = requiredText("Source image file path (jpg/jpeg/png/gif/bmp/webp): ");
         String dateStr = readDateOrDefault("Inspection date (YYYY-MM-DD, Enter for today): ").toString();
@@ -1919,69 +2147,92 @@ public class RentProofConsole {
 
         InspectionPhoto saved = VERIFICATION_SERVICE.uploadRoomPhoto(
                 roomId, tenantId, landlord.getLandlordId(), inspectionType, sourcePath, dateStr, caption, false);
-        System.out.println("Photo #" + saved.getPhotoId() + " stored at: " + saved.getStoredFilePath());
-        System.out.println("DB Status: " + VERIFICATION_SERVICE.getLastDbStatusMessage());
+        ConsoleUI.printSuccess("Photo " + DisplayIdFormatter.formatPhotoId(saved.getPhotoId())
+                + " (" + DisplayIdFormatter.formatInspectionId(saved.getInspectionId()) + ") stored at: "
+                + saved.getStoredFilePath());
+        ConsoleUI.printInfo("DB Status: " + VERIFICATION_SERVICE.getLastDbStatusMessage());
         if (confirm("Delete original source file? (y/N): ")) {
             File orig = new File(sourcePath.trim().replace("\"", ""));
             boolean deleted = VERIFICATION_SERVICE.getFileManager().deleteOriginalIfConfirmed(orig, true);
-            System.out.println(deleted ? "Original file deleted." : "Could not delete original file.");
+            if (deleted) {
+                ConsoleUI.printSuccess("Original file deleted.");
+            } else {
+                ConsoleUI.printWarning("Could not delete original file.");
+            }
         }
     }
 
     private static void viewMoveInPhotos() throws SQLException {
         Landlord landlord = requireLogin();
-        int roomId = readPositiveInt("Room ID: ");
+        ConsoleUI.printSubHeader("VIEW MOVE-IN PHOTOS & CONFIRM CONDITION");
+        int roomId = readRoomId("Room ID");
         requireOwnedRoom(roomId, landlord.getLandlordId(), false);
         List<InspectionPhoto> photos = VERIFICATION_SERVICE.getPhotosByRoomAndType(roomId, RoomInspection.TYPE_MOVE_IN);
         if (photos.isEmpty()) {
-            System.out.println("No Move-In photos found for Room #" + roomId + ".");
+            ConsoleUI.printInfo("No Move-In photos found for Room " + DisplayIdFormatter.formatRoomId(roomId) + ".");
             return;
         }
-        for (int i = 0; i < photos.size(); i++) {
-            InspectionPhoto p = photos.get(i);
-            System.out.printf("  %d. [Photo #%d] %s | Date: %s | Caption: %s | Path: %s%n",
-                    i + 1, p.getPhotoId(), p.getFileName(), p.getCapturedDate(),
-                    valueOrDash(p.getCaption()), p.getStoredFilePath());
-        }
-        int tenantId = readOptionalPositiveInt("Tenant ID to confirm Move-In condition (0 to skip): ");
+        printPhotoTable(photos);
+        int tenantId = readOptionalTenantId("Tenant ID to confirm Move-In condition");
         if (tenantId > 0) {
             if (getOwnedTenant(tenantId, landlord.getLandlordId()) == null) {
-                throw new IllegalArgumentException("Tenant not found for this landlord.");
+                throw new IllegalArgumentException("Tenant " + DisplayIdFormatter.formatTenantId(tenantId) + " not found for this landlord.");
             }
             boolean confirmed = VERIFICATION_SERVICE.confirmMoveInCondition(roomId, tenantId);
-            System.out.println(confirmed
-                    ? "Move-in condition confirmed for tenant #" + tenantId + "."
-                    : "Could not confirm move-in condition (check tenant assignment).");
+            if (confirmed) {
+                ConsoleUI.printSuccess("Move-in condition confirmed for Tenant "
+                        + DisplayIdFormatter.formatTenantId(tenantId)
+                        + " on Room " + DisplayIdFormatter.formatRoomId(roomId) + ".");
+            } else {
+                ConsoleUI.printWarning("Could not confirm move-in condition (check tenant assignment).");
+            }
         }
     }
 
     private static void viewMoveOutPhotos() throws SQLException {
         Landlord landlord = requireLogin();
-        int roomId = readPositiveInt("Room ID: ");
+        ConsoleUI.printSubHeader("MOVE-IN VS MOVE-OUT COMPARISON PHOTOS");
+        int roomId = readRoomId("Room ID");
         requireOwnedRoom(roomId, landlord.getLandlordId(), false);
         List<InspectionPhoto> initial = VERIFICATION_SERVICE.getPhotosByRoomAndType(roomId, RoomInspection.TYPE_MOVE_IN);
         List<InspectionPhoto> finalPhotos = VERIFICATION_SERVICE.getPhotosByRoomAndType(roomId, RoomInspection.TYPE_MOVE_OUT);
-        System.out.println("Initial (MOVE_IN) Photos (" + initial.size() + "):");
-        for (int i = 0; i < initial.size(); i++) {
-            InspectionPhoto p = initial.get(i);
-            System.out.printf("  [I-%d] #%d | %s | %s | %s%n",
-                    i + 1, p.getPhotoId(), p.getCapturedDate(), valueOrDash(p.getCaption()), p.getStoredFilePath());
+        ConsoleUI.printSectionTitle("INITIAL (MOVE_IN) PHOTOS (" + initial.size() + ")");
+        if (initial.isEmpty()) {
+            ConsoleUI.printInfo("No Move-In photos recorded.");
+        } else {
+            printPhotoTable(initial);
         }
-        System.out.println("Final (MOVE_OUT) Photos (" + finalPhotos.size() + "):");
-        for (int i = 0; i < finalPhotos.size(); i++) {
-            InspectionPhoto p = finalPhotos.get(i);
-            System.out.printf("  [F-%d] #%d | %s | %s | %s%n",
-                    i + 1, p.getPhotoId(), p.getCapturedDate(), valueOrDash(p.getCaption()), p.getStoredFilePath());
+        ConsoleUI.printSectionTitle("FINAL (MOVE_OUT) PHOTOS (" + finalPhotos.size() + ")");
+        if (finalPhotos.isEmpty()) {
+            ConsoleUI.printInfo("No Move-Out photos recorded.");
+        } else {
+            printPhotoTable(finalPhotos);
         }
+    }
+
+    private static void printPhotoTable(List<InspectionPhoto> photos) {
+        List<String[]> rows = new ArrayList<>();
+        for (int i = 0; i < photos.size(); i++) {
+            InspectionPhoto p = photos.get(i);
+            rows.add(new String[]{
+                    DisplayIdFormatter.formatPhotoId(p.getPhotoId()),
+                    DisplayIdFormatter.formatInspectionId(p.getInspectionId()),
+                    String.valueOf(p.getCapturedDate()),
+                    valueOrDash(p.getCaption()),
+                    p.getStoredFilePath()
+            });
+        }
+        ConsoleUI.printTable(new String[]{"Photo ID", "Inspection", "Captured", "Caption", "Stored Path"}, rows);
     }
 
     private static void recordRoomDamage() throws SQLException {
         Landlord landlord = requireLogin();
-        int roomId = readPositiveInt("Room ID: ");
+        ConsoleUI.printSubHeader("RECORD DAMAGE REPORT");
+        int roomId = readRoomId("Room ID");
         requireOwnedRoom(roomId, landlord.getLandlordId(), false);
-        int tenantId = readOptionalPositiveInt("Tenant ID (0 if none): ");
+        int tenantId = readOptionalTenantId("Tenant ID");
         if (tenantId > 0 && getOwnedTenant(tenantId, landlord.getLandlordId()) == null) {
-            throw new IllegalArgumentException("Tenant not found for this landlord.");
+            throw new IllegalArgumentException("Tenant " + DisplayIdFormatter.formatTenantId(tenantId) + " not found for this landlord.");
         }
         String desc = requiredText("Damage description (min 3 chars): ");
         String severity = readChoice("Severity", new String[]{
@@ -1991,30 +2242,34 @@ public class RentProofConsole {
         String details = optionalText("Additional inspection notes (optional): ");
         DamageReport report = VERIFICATION_SERVICE.recordDamageReport(
                 roomId, tenantId, landlord.getLandlordId(), desc, cost, dateStr, severity, details);
-        System.out.println("Damage report recorded: " + report);
-        System.out.println("DB Status: " + VERIFICATION_SERVICE.getLastDbStatusMessage());
+        ConsoleUI.printSuccess("Damage report recorded: " + report);
+        ConsoleUI.printInfo("DB Status: " + VERIFICATION_SERVICE.getLastDbStatusMessage());
     }
 
     private static void viewRoomInspectionReport() throws SQLException, IOException {
         Landlord landlord = requireLogin();
-        int roomId = readPositiveInt("Room ID: ");
+        ConsoleUI.printSubHeader("ROOM INSPECTION REPORT");
+        int roomId = readRoomId("Room ID");
         requireOwnedRoom(roomId, landlord.getLandlordId(), false);
+        System.out.println();
         System.out.println(VERIFICATION_SERVICE.buildAndSaveInspectionReportText(roomId));
     }
 
     private static void manageRoomDisputes() throws SQLException {
         Landlord landlord = requireLogin();
-        int roomId = readPositiveInt("Room ID: ");
+        ConsoleUI.printSubHeader("MANAGE TENANT DISPUTES");
+        int roomId = readRoomId("Room ID");
         requireOwnedRoom(roomId, landlord.getLandlordId(), false);
-        System.out.println("  1. View Disputes for Room");
-        System.out.println("  2. Raise Dispute for Tenant");
-        System.out.println("  3. Update Dispute Status");
+        ConsoleUI.printMenuOption(1, "View Disputes for Room");
+        ConsoleUI.printMenuOption(2, "Raise Dispute for Tenant");
+        ConsoleUI.printMenuOption(3, "Update Dispute Status");
+        ConsoleUI.printThinSeparator();
         int action = readInt("Select action (1-3): ");
         switch (action) {
             case 1 -> {
                 List<TenantDispute> list = VERIFICATION_SERVICE.getDisputesByRoom(roomId);
                 if (list.isEmpty()) {
-                    System.out.println("No disputes found for Room #" + roomId + ".");
+                    ConsoleUI.printInfo("No disputes found for Room " + DisplayIdFormatter.formatRoomId(roomId) + ".");
                 } else {
                     for (int i = 0; i < list.size(); i++) {
                         System.out.println("  " + list.get(i));
@@ -2022,36 +2277,36 @@ public class RentProofConsole {
                 }
             }
             case 2 -> {
-                int tenantId = readPositiveInt("Tenant ID: ");
+                int tenantId = readTenantId("Tenant ID");
                 if (getOwnedTenant(tenantId, landlord.getLandlordId()) == null) {
-                    throw new IllegalArgumentException("Tenant not found for this landlord.");
+                    throw new IllegalArgumentException("Tenant " + DisplayIdFormatter.formatTenantId(tenantId) + " not found for this landlord.");
                 }
                 List<DamageReport> damages = VERIFICATION_SERVICE.getDamageReportsByRoom(roomId);
                 if (damages.isEmpty()) {
-                    System.out.println("No damage reports exist for Room #" + roomId + ".");
+                    ConsoleUI.printInfo("No damage reports exist for Room " + DisplayIdFormatter.formatRoomId(roomId) + ".");
                     return;
                 }
                 for (int i = 0; i < damages.size(); i++) {
                     System.out.println("  " + damages.get(i));
                 }
-                int damageId = readPositiveInt("Damage Report ID to dispute: ");
+                int damageId = readDamageReportId("Damage Report ID to dispute");
                 String reason = requiredText("Dispute reason (min 5 chars): ");
                 double proposed = readNonNegativeMoney("Proposed fair repair cost: ");
                 String dateStr = readDateOrDefault("Date raised (YYYY-MM-DD, Enter for today): ").toString();
                 TenantDispute dispute = VERIFICATION_SERVICE.raiseDispute(
                         roomId, tenantId, damageId, reason, proposed, dateStr);
-                System.out.println("Dispute raised: " + dispute);
+                ConsoleUI.printSuccess("Dispute raised: " + dispute);
             }
             case 3 -> {
                 List<TenantDispute> existing = VERIFICATION_SERVICE.getDisputesByRoom(roomId);
                 if (existing.isEmpty()) {
-                    System.out.println("No disputes found for Room #" + roomId + ".");
+                    ConsoleUI.printInfo("No disputes found for Room " + DisplayIdFormatter.formatRoomId(roomId) + ".");
                     return;
                 }
                 for (int i = 0; i < existing.size(); i++) {
                     System.out.println("  " + existing.get(i));
                 }
-                int disputeId = readPositiveInt("Dispute ID: ");
+                int disputeId = readDisputeId("Dispute ID");
                 boolean owned = false;
                 for (int i = 0; i < existing.size(); i++) {
                     if (existing.get(i).getDisputeId() == disputeId) {
@@ -2060,31 +2315,38 @@ public class RentProofConsole {
                     }
                 }
                 if (!owned) {
-                    throw new IllegalArgumentException("Dispute #" + disputeId + " does not belong to Room #" + roomId + ".");
+                    throw new IllegalArgumentException("Dispute " + DisplayIdFormatter.formatDisputeId(disputeId)
+                            + " does not belong to Room " + DisplayIdFormatter.formatRoomId(roomId) + ".");
                 }
                 String status = readChoice("New dispute status", new String[]{
                         TenantDispute.STATUS_OPEN, TenantDispute.STATUS_UNDER_REVIEW,
                         TenantDispute.STATUS_RESOLVED, TenantDispute.STATUS_REJECTED});
                 String notes = optionalText("Resolution notes (optional): ");
                 boolean ok = VERIFICATION_SERVICE.updateDisputeStatus(disputeId, status, notes);
-                System.out.println(ok ? "Dispute status updated." : "Dispute not found.");
+                if (ok) {
+                    ConsoleUI.printSuccess("Dispute " + DisplayIdFormatter.formatDisputeId(disputeId) + " status updated.");
+                } else {
+                    ConsoleUI.printWarning("Dispute not found.");
+                }
             }
-            default -> System.out.println("Invalid sub-option.");
+            default -> ConsoleUI.printError("Invalid sub-option.");
         }
     }
 
     private static void manageDepositSettlement() throws SQLException, IOException {
         Landlord landlord = requireLogin();
-        int roomId = readPositiveInt("Room ID: ");
+        ConsoleUI.printSubHeader("SECURITY DEPOSIT SETTLEMENT");
+        int roomId = readRoomId("Room ID");
         requireOwnedRoom(roomId, landlord.getLandlordId(), false);
-        int tenantId = readPositiveInt("Tenant ID: ");
+        int tenantId = readTenantId("Tenant ID");
         Tenant tenant = getOwnedTenant(tenantId, landlord.getLandlordId());
         if (tenant == null) {
-            throw new IllegalArgumentException("Tenant not found for this landlord.");
+            throw new IllegalArgumentException("Tenant " + DisplayIdFormatter.formatTenantId(tenantId) + " not found for this landlord.");
         }
-        System.out.println("  1. Calculate & Save Deposit Settlement");
-        System.out.println("  2. View Deposit Settlements");
-        System.out.println("  3. Update Refund Status");
+        ConsoleUI.printMenuOption(1, "Calculate & Save Deposit Settlement");
+        ConsoleUI.printMenuOption(2, "View Deposit Settlements");
+        ConsoleUI.printMenuOption(3, "Update Refund Status");
+        ConsoleUI.printThinSeparator();
         int action = readInt("Select action (1-3): ");
         switch (action) {
             case 1 -> {
@@ -2099,15 +2361,17 @@ public class RentProofConsole {
                 String dateStr = readDateOrDefault("Settlement date (YYYY-MM-DD, Enter for today): ").toString();
                 DepositSettlement settlement = VERIFICATION_SERVICE.calculateAndSaveDepositSettlement(
                         tenantId, roomId, depositOverride, extraDed, reason, status, dateStr);
+                System.out.println();
                 System.out.println(VERIFICATION_SERVICE.formatSettlementSummary(settlement));
-                System.out.println("DB Status: " + VERIFICATION_SERVICE.getLastDbStatusMessage());
+                ConsoleUI.printInfo("DB Status: " + VERIFICATION_SERVICE.getLastDbStatusMessage());
             }
             case 2 -> {
                 List<DepositSettlement> list = VERIFICATION_SERVICE.getSettlementsByTenantOrRoom(tenantId, roomId);
                 if (list.isEmpty()) {
-                    System.out.println("No deposit settlements found.");
+                    ConsoleUI.printInfo("No deposit settlements found.");
                 } else {
                     for (int i = 0; i < list.size(); i++) {
+                        System.out.println();
                         System.out.println(VERIFICATION_SERVICE.formatSettlementSummary(list.get(i)));
                     }
                 }
@@ -2115,13 +2379,13 @@ public class RentProofConsole {
             case 3 -> {
                 List<DepositSettlement> existing = VERIFICATION_SERVICE.getSettlementsByTenantOrRoom(tenantId, roomId);
                 if (existing.isEmpty()) {
-                    System.out.println("No settlement records found.");
+                    ConsoleUI.printInfo("No settlement records found.");
                     return;
                 }
                 for (int i = 0; i < existing.size(); i++) {
                     System.out.println("  " + existing.get(i));
                 }
-                int settlementId = readPositiveInt("Settlement ID: ");
+                int settlementId = readDepositSettlementId("Settlement ID");
                 boolean owned = false;
                 for (int i = 0; i < existing.size(); i++) {
                     if (existing.get(i).getSettlementId() == settlementId) {
@@ -2130,15 +2394,22 @@ public class RentProofConsole {
                     }
                 }
                 if (!owned) {
-                    throw new IllegalArgumentException("Settlement #" + settlementId + " does not belong to this room/tenant.");
+                    throw new IllegalArgumentException("Settlement "
+                            + DisplayIdFormatter.formatDepositSettlementId(settlementId)
+                            + " does not belong to this room/tenant.");
                 }
                 String newStatus = readChoice("New refund status", new String[]{
                         DepositSettlement.REFUND_PENDING, DepositSettlement.REFUND_ON_HOLD,
                         DepositSettlement.REFUND_APPROVED, DepositSettlement.REFUND_COMPLETED});
                 boolean updated = VERIFICATION_SERVICE.updateSettlementRefundStatus(settlementId, newStatus);
-                System.out.println(updated ? "Refund status updated." : "Settlement not found.");
+                if (updated) {
+                    ConsoleUI.printSuccess("Refund status updated for "
+                            + DisplayIdFormatter.formatDepositSettlementId(settlementId) + ".");
+                } else {
+                    ConsoleUI.printWarning("Settlement not found.");
+                }
             }
-            default -> System.out.println("Invalid sub-option.");
+            default -> ConsoleUI.printError("Invalid sub-option.");
         }
     }
 
@@ -2222,14 +2493,82 @@ public class RentProofConsole {
         }
     }
 
-    private static int readOptionalPositiveInt(String prompt) {
-        while (true) {
-            int value = readInt(prompt);
-            if (inputClosed || value >= 0) {
-                return value;
+    private static int readFormattedId(String label, String prefix) {
+        while (!inputClosed) {
+            String text = readLine(label + " (e.g. " + prefix + "-001 or numeric): ");
+            if (text == null) {
+                return -1;
             }
-            System.out.println("Enter zero or a positive number.");
+            try {
+                return DisplayIdFormatter.parsePositiveId(text, prefix);
+            } catch (IllegalArgumentException e) {
+                ConsoleUI.printError(e.getMessage());
+            }
         }
+        return -1;
+    }
+
+    private static int readOptionalFormattedId(String label, String prefix) {
+        while (!inputClosed) {
+            String text = readLine(label + " (e.g. " + prefix + "-001, 0 to skip): ");
+            if (text == null) {
+                return 0;
+            }
+            try {
+                return DisplayIdFormatter.parseOptionalId(text, prefix);
+            } catch (IllegalArgumentException e) {
+                ConsoleUI.printError(e.getMessage());
+            }
+        }
+        return 0;
+    }
+
+    private static int readPropertyId(String label) {
+        return readFormattedId(label, DisplayIdFormatter.PREFIX_PROPERTY);
+    }
+
+    private static int readRoomId(String label) {
+        return readFormattedId(label, DisplayIdFormatter.PREFIX_ROOM);
+    }
+
+    private static int readTenantId(String label) {
+        return readFormattedId(label, DisplayIdFormatter.PREFIX_TENANT);
+    }
+
+    private static int readOptionalTenantId(String label) {
+        return readOptionalFormattedId(label, DisplayIdFormatter.PREFIX_TENANT);
+    }
+
+    private static int readPaymentId(String label) {
+        return readFormattedId(label, DisplayIdFormatter.PREFIX_PAYMENT);
+    }
+
+    private static int readReminderId(String label) {
+        return readFormattedId(label, DisplayIdFormatter.PREFIX_REMINDER);
+    }
+
+    private static int readConnectionRequestId(String label) {
+        return readFormattedId(label, DisplayIdFormatter.PREFIX_CONNECTION_REQUEST);
+    }
+
+    private static int readComplaintId(String label) {
+        return readFormattedId(label, DisplayIdFormatter.PREFIX_COMPLAINT);
+    }
+
+    private static int readAgreementId(String label) {
+        return readFormattedId(label, DisplayIdFormatter.PREFIX_AGREEMENT);
+    }
+
+    private static int readDamageReportId(String label) {
+        return readFormattedId(label, DisplayIdFormatter.PREFIX_DAMAGE_REPORT);
+    }
+
+    private static int readDisputeId(String label) {
+        return readFormattedId(label, DisplayIdFormatter.PREFIX_DISPUTE);
+    }
+
+    private static int readDepositSettlementId(String label) {
+        return readFormattedId(label, DisplayIdFormatter.PREFIX_DEPOSIT_SETTLEMENT);
     }
 
     private static double readPositiveMoney(String prompt) {
