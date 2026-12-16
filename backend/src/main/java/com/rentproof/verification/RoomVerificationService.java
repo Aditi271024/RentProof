@@ -1,5 +1,7 @@
 package com.rentproof.verification;
 
+import com.rentproof.util.DisplayIdFormatter;
+
 import java.io.File;
 import java.io.IOException;
 import java.sql.Date;
@@ -351,10 +353,10 @@ public class RoomVerificationService {
                 .count();
 
         StringBuilder sb = new StringBuilder();
-        sb.append("================================================================\n");
-        sb.append("             RENTPROOF ROOM CONDITION INSPECTION REPORT         \n");
-        sb.append("================================================================\n");
-        sb.append("Room ID              : ").append(roomId).append("\n");
+        sb.append("===============================================================\n");
+        sb.append("             RENTPROOF ROOM CONDITION INSPECTION REPORT\n");
+        sb.append("===============================================================\n");
+        sb.append("Room ID              : ").append(DisplayIdFormatter.formatRoomId(roomId)).append("\n");
         sb.append("Generated On         : ").append(LocalDate.now()).append("\n");
         sb.append("Move-In Photos Count : ").append(initialPhotos.size()).append("\n");
         sb.append("Move-Out Photos Count: ").append(finalPhotos.size()).append("\n");
@@ -368,10 +370,14 @@ public class RoomVerificationService {
         if (initialPhotos.isEmpty() && finalPhotos.isEmpty()) {
             sb.append("  No photos recorded yet.\n");
         } else {
-            initialPhotos.forEach(p -> sb.append("  [MOVE_IN ] #").append(p.getPhotoId())
+            initialPhotos.forEach(p -> sb.append("  [MOVE_IN ] ")
+                    .append(DisplayIdFormatter.formatPhotoId(p.getPhotoId()))
+                    .append(" (").append(DisplayIdFormatter.formatInspectionId(p.getInspectionId())).append(")")
                     .append(" | ").append(p.getCapturedDate())
                     .append(" | ").append(p.getStoredFilePath()).append("\n"));
-            finalPhotos.forEach(p -> sb.append("  [MOVE_OUT] #").append(p.getPhotoId())
+            finalPhotos.forEach(p -> sb.append("  [MOVE_OUT] ")
+                    .append(DisplayIdFormatter.formatPhotoId(p.getPhotoId()))
+                    .append(" (").append(DisplayIdFormatter.formatInspectionId(p.getInspectionId())).append(")")
                     .append(" | ").append(p.getCapturedDate())
                     .append(" | ").append(p.getStoredFilePath()).append("\n"));
         }
@@ -381,8 +387,9 @@ public class RoomVerificationService {
             sb.append("  No damages reported.\n");
         } else {
             for (DamageReport d : damages) {
-                sb.append(String.format("  [Damage #%d] Date: %s | Severity: %-8s | Est. Cost: Rs. %.2f%n",
-                        d.getDamageId(), d.getInspectionDate(), d.getSeverity(), d.getEstimatedRepairCost()));
+                sb.append(String.format("  [%s] Date: %s | Severity: %-8s | Est. Cost: Rs. %.2f%n",
+                        DisplayIdFormatter.formatDamageReportId(d.getDamageId()),
+                        d.getInspectionDate(), d.getSeverity(), d.getEstimatedRepairCost()));
                 sb.append("    Description: ").append(d.getDamageDescription()).append("\n");
                 if (d.getReportDetails() != null && !d.getReportDetails().isEmpty()) {
                     sb.append("    Details    : ").append(d.getReportDetails()).append("\n");
@@ -396,15 +403,17 @@ public class RoomVerificationService {
             sb.append("  No disputes raised.\n");
         } else {
             for (TenantDispute disp : disputes) {
-                sb.append(String.format("  [Dispute #%d] Damage #%d | Status: %-12s | Raised: %s%n",
-                        disp.getDisputeId(), disp.getDamageId(), disp.getDisputeStatus(), disp.getRaisedDate()));
+                sb.append(String.format("  [%s] Damage %s | Status: %-12s | Raised: %s%n",
+                        DisplayIdFormatter.formatDisputeId(disp.getDisputeId()),
+                        DisplayIdFormatter.formatDamageReportId(disp.getDamageId()),
+                        disp.getDisputeStatus(), disp.getRaisedDate()));
                 sb.append("    Reason     : ").append(disp.getDisputeReason()).append("\n");
                 if (disp.getResolutionNotes() != null && !disp.getResolutionNotes().isEmpty()) {
                     sb.append("    Resolution : ").append(disp.getResolutionNotes()).append("\n");
                 }
             }
         }
-        sb.append("================================================================\n");
+        sb.append("===============================================================\n");
 
         File exportedFile = fileManager.writeTextReport(roomId, "inspection_report_room_" + roomId + ".txt", sb.toString());
         // Verify and return contents via FileReader as part of report persistence audit
@@ -713,16 +722,16 @@ public class RoomVerificationService {
 
     public String formatSettlementSummary(DepositSettlement s) {
         StringBuilder sb = new StringBuilder();
-        sb.append("================================================================\n");
-        sb.append("            RENTPROOF SECURITY DEPOSIT SETTLEMENT               \n");
-        sb.append("================================================================\n");
-        sb.append("Settlement ID     : ").append(s.getSettlementId()).append("\n");
-        sb.append("Tenant            : ").append(s.getTenantName() != null ? s.getTenantName() : "Tenant #" + s.getTenantId())
-          .append(" (ID: ").append(s.getTenantId()).append(")\n");
-        sb.append("Room              : ").append(s.getRoomNumber() != null ? s.getRoomNumber() : "Room #" + s.getRoomId())
-          .append(" (ID: ").append(s.getRoomId()).append(")\n");
+        sb.append("===============================================================\n");
+        sb.append("            RENTPROOF SECURITY DEPOSIT SETTLEMENT\n");
+        sb.append("===============================================================\n");
+        sb.append("Settlement ID     : ").append(DisplayIdFormatter.formatDepositSettlementId(s.getSettlementId())).append("\n");
+        sb.append("Tenant            : ").append(s.getTenantName() != null ? s.getTenantName() : DisplayIdFormatter.formatTenantId(s.getTenantId()))
+          .append(" (").append(DisplayIdFormatter.formatTenantId(s.getTenantId())).append(")\n");
+        sb.append("Room              : ").append(s.getRoomNumber() != null ? s.getRoomNumber() : DisplayIdFormatter.formatRoomId(s.getRoomId()))
+          .append(" (").append(DisplayIdFormatter.formatRoomId(s.getRoomId())).append(")\n");
         sb.append("Settlement Date   : ").append(s.getSettlementDate()).append("\n");
-        sb.append("----------------------------------------------------------------\n");
+        sb.append("---------------------------------------------------------------\n");
         sb.append(String.format("Security Deposit Held : Rs. %10.2f%n", s.getSecurityDepositAmount()));
         sb.append(String.format("Damage Deductions     : Rs. %10.2f%n", s.getDamageDeductionAmount()));
         sb.append(String.format("Additional Deductions : Rs. %10.2f%n", s.getAdditionalDeductionAmount()));
@@ -731,11 +740,11 @@ public class RoomVerificationService {
         if (s.getBalanceDueFromTenant() > 0) {
             sb.append(String.format("Balance Due By Tenant : Rs. %10.2f%n", s.getBalanceDueFromTenant()));
         }
-        sb.append("----------------------------------------------------------------\n");
+        sb.append("---------------------------------------------------------------\n");
         sb.append("Deduction Reason  : ").append(s.getDeductionReason()).append("\n");
         sb.append("Settlement Details: ").append(s.getSettlementDetails()).append("\n");
         sb.append("Refund Status     : ").append(s.getRefundStatus()).append("\n");
-        sb.append("================================================================\n");
+        sb.append("===============================================================\n");
         return sb.toString();
     }
 

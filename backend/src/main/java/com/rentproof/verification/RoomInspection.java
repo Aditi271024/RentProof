@@ -1,5 +1,7 @@
 package com.rentproof.verification;
 
+import com.rentproof.util.DisplayIdFormatter;
+
 import java.sql.Date;
 import java.sql.Timestamp;
 import java.util.ArrayList;
@@ -160,14 +162,14 @@ public class RoomInspection {
 
     @Override
     public String toString() {
-        return "RoomInspection{" +
-                "inspectionId=" + inspectionId +
-                ", roomId=" + roomId +
-                ", tenantId=" + tenantId +
-                ", type='" + inspectionType + '\'' +
-                ", date=" + inspectionDate +
-                ", tenantConfirmed=" + tenantConfirmed +
-                ", photosCount=" + photos.size() +
-                '}';
+        return "RoomInspection["
+                + DisplayIdFormatter.formatInspectionId(inspectionId)
+                + ", Room=" + DisplayIdFormatter.formatRoomId(roomId)
+                + ", Tenant=" + DisplayIdFormatter.formatTenantId(tenantId)
+                + ", Type=" + inspectionType
+                + ", Date=" + inspectionDate
+                + ", Confirmed=" + tenantConfirmed
+                + ", Photos=" + photos.size()
+                + "]";
     }
 }
