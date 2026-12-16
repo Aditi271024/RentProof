@@ -15,6 +15,7 @@ import com.rentproof.database.DBConnection;
 import com.rentproof.database.DatabaseInitializer;
 import com.rentproof.landlord.AuthService;
 import com.rentproof.landlord.Landlord;
+import com.rentproof.marketplace.TenantPortalConsole;
 import com.rentproof.payment.Payment;
 import com.rentproof.payment.PaymentService;
 import com.rentproof.property.Property;
@@ -130,24 +131,32 @@ public class RentProofConsole {
     }
 
     private static boolean showGuestMenu() {
-        printHeader();
-        System.out.println("MAIN MENU");
-        System.out.println("  1. Login");
-        System.out.println("  2. Register");
-        System.out.println("  3. Exit");
+        System.out.println();
         System.out.println("========================================");
+        System.out.println("             WELCOME TO RENTPROOF");
+        System.out.println("       Rental Property Management System");
+        System.out.println("========================================");
+        System.out.println();
+        System.out.println("                MAIN MENU");
+        System.out.println();
+        System.out.println("        1. Landlord");
+        System.out.println("        2. Tenant");
+        System.out.println("        3. Exit");
+        System.out.println();
+        System.out.println("========================================");
+        System.out.println();
 
-        int choice = readInt("Select an option: ");
+        int choice = readInt("Enter your choice: ");
         switch (choice) {
-            case 1 -> executeOperation(RentProofConsole::loginLandlord);
-            case 2 -> executeOperation(RentProofConsole::registerLandlord);
+            case 1 -> showLandlordPortalMenu();
+            case 2 -> new TenantPortalConsole(SCANNER).runInteractiveLoginAndMenu();
             case 3 -> {
                 System.out.println("Thank you for using RentProof.");
                 return false;
             }
             default -> {
                 if (!inputClosed) {
-                    System.out.println("Choose a number from 1 to 3.");
+                    System.out.println("Invalid choice. Please enter 1, 2, or 3.");
                     pause();
                 }
             }
@@ -155,25 +164,62 @@ public class RentProofConsole {
         return true;
     }
 
-    private static void showDashboardMenu() {
-        printHeader();
-        System.out.println("DASHBOARD");
-        System.out.println("  1. Manage Properties");
-        System.out.println("  2. Manage Rooms");
-        System.out.println("  3. Manage Tenants");
-        System.out.println("  4. Manage Rent");
-        System.out.println("  5. Manage Payments");
-        System.out.println("  6. Manage Reminders");
-        System.out.println("  7. Connection Requests & Room Assignment");
-        System.out.println("  8. Maintenance Complaints");
-        System.out.println("  9. Rental Agreements");
-        System.out.println(" 10. Room Verification & Deposit Settlement");
-        System.out.println(" 11. View Reports & Dashboard");
-        System.out.println(" 12. Landlord Profile");
-        System.out.println(" 13. Logout");
-        System.out.println("========================================");
+    private static void showLandlordPortalMenu() {
+        while (!inputClosed && currentLandlord == null) {
+            System.out.println();
+            System.out.println("========================================");
+            System.out.println("          LANDLORD PORTAL");
+            System.out.println("========================================");
+            System.out.println();
+            System.out.println("1. Login");
+            System.out.println("2. Register");
+            System.out.println("3. Back to Main Menu");
+            System.out.println();
+            System.out.println("========================================");
+            System.out.println();
 
-        int choice = readInt("Select an option: ");
+            int choice = readInt("Enter your choice: ");
+            if (choice == 3 || inputClosed) {
+                return;
+            }
+            switch (choice) {
+                case 1 -> executeOperation(RentProofConsole::loginLandlord);
+                case 2 -> executeOperation(RentProofConsole::registerLandlord);
+                default -> {
+                    System.out.println("Invalid choice. Please enter 1, 2, or 3.");
+                    pause();
+                }
+            }
+        }
+    }
+
+    private static void showDashboardMenu() {
+        System.out.println();
+        System.out.println("========================================");
+        System.out.println("          LANDLORD DASHBOARD");
+        System.out.println("========================================");
+        System.out.println("Signed in: " + currentLandlord.getFullName()
+                + " (landlord #" + currentLandlord.getLandlordId() + ")");
+        System.out.println("----------------------------------------");
+        System.out.println();
+        System.out.println("1. Property Management");
+        System.out.println("2. Room Management");
+        System.out.println("3. Tenant Management");
+        System.out.println("4. Rent Management");
+        System.out.println("5. Payment Management");
+        System.out.println("6. Reminder Management");
+        System.out.println("7. Connection Requests & Room Assignment");
+        System.out.println("8. Maintenance Complaints");
+        System.out.println("9. Rental Agreements");
+        System.out.println("10. Room Verification & Deposit Settlement");
+        System.out.println("11. Reports & Dashboard");
+        System.out.println("12. Landlord Profile");
+        System.out.println("13. Logout");
+        System.out.println();
+        System.out.println("========================================");
+        System.out.println();
+
+        int choice = readInt("Enter your choice: ");
         switch (choice) {
             case 1 -> propertyMenu();
             case 2 -> roomMenu();
@@ -194,25 +240,11 @@ public class RentProofConsole {
             }
             default -> {
                 if (!inputClosed) {
-                    System.out.println("Choose a number from 1 to 13.");
+                    System.out.println("Invalid choice. Choose a number from 1 to 13.");
                     pause();
                 }
             }
         }
-    }
-
-    private static void printHeader() {
-        System.out.println();
-        System.out.println("========================================");
-        System.out.println("             RENTPROOF");
-        System.out.println("       PROPERTY MANAGEMENT");
-        System.out.println("          CONSOLE EDITION");
-        System.out.println("========================================");
-        System.out.println(currentLandlord == null
-                ? "Not signed in"
-                : "Signed in: " + currentLandlord.getFullName()
-                        + " (landlord #" + currentLandlord.getLandlordId() + ")");
-        System.out.println();
     }
 
     // =========================================================================
@@ -413,16 +445,16 @@ public class RentProofConsole {
     // =========================================================================
 
     private static void registerLandlord() throws SQLException {
-        System.out.println("\nCreate landlord account");
+        System.out.println("\n--- LANDLORD REGISTRATION ---");
         String name = requiredText("Full name: ");
         String email = requiredText("Email: ");
         String phone = requiredText("Phone (10-digit mobile): ");
         String password = readSecret("Password (min 6 chars): ");
         String confirm = readSecret("Confirm password: ");
         Landlord landlord = AUTH_SERVICE.register(name, email, phone, password, confirm);
-        currentLandlord = landlord;
-        System.out.println("Registration successful. Signed in as landlord #"
-                + landlord.getLandlordId() + ".");
+        System.out.println("Registration successful. Landlord account #"
+                + landlord.getLandlordId() + " created for " + landlord.getFullName() + ".");
+        System.out.println("You can now select Option 1 (Login) to open your Landlord Dashboard.");
     }
 
     private static void loginLandlord() {
