@@ -51,6 +51,7 @@ public class TenantMarketplaceTest {
         System.out.println("=================================================================\n");
 
         testBrowseSearchFilterAndSorting();
+        testTenantSelfRegistrationAndLogin();
         testConnectionRequestsAndCancellation();
         testDashboardAfterApprovalAndMoveOutFlow();
         testLiveDatabaseCompatibility();
@@ -145,6 +146,48 @@ public class TenantMarketplaceTest {
         } catch (Exception e) {
             failed++;
             System.err.println("  [FAIL] Unexpected exception in Test 1: " + e.getMessage());
+        }
+    }
+
+    // =========================================================================
+    // TEST 1B: TENANT SELF-REGISTRATION & LOGIN
+    // =========================================================================
+    private static void testTenantSelfRegistrationAndLogin() {
+        System.out.println("\n--- 1B. Tenant Self-Registration & Login ---");
+        InMemoryMarketplaceWorld world = new InMemoryMarketplaceWorld();
+        InMemoryMarketplaceDAO dao = new InMemoryMarketplaceDAO(world);
+        TenantMarketplaceService service = new TenantMarketplaceService(
+                dao, new ConnectionRequestService(new InMemoryConnectionRequestDAO(world)));
+
+        try {
+            Tenant registered = service.registerTenant(
+                    "Neha Sharma", "Neha.Sharma@Gmail.com", "9876543211",
+                    "9811122233", "Sector 18, Noida", "PAN-NEHA1234K");
+            check("Tenant self-registration assigns positive tenant ID and Pending status",
+                    registered.getTenantId() > 0 && "Pending".equalsIgnoreCase(registered.getTenantStatus()));
+
+            Tenant loggedIn = service.authenticateTenant("neha.sharma@gmail.com", "9876543211");
+            check("Registered tenant can log in case-insensitively with email + phone",
+                    loggedIn != null && loggedIn.getTenantId() == registered.getTenantId());
+
+            boolean dupRejected = false;
+            try {
+                service.registerTenant("Neha Clone", "neha.sharma@gmail.com", "9876500000", null, null, null);
+            } catch (IllegalArgumentException e) {
+                dupRejected = true;
+            }
+            check("Duplicate tenant email rejected on self-registration", dupRejected);
+
+            boolean badPhoneRejected = false;
+            try {
+                service.registerTenant("Bad Phone", "badphone@gmail.com", "12345", null, null, null);
+            } catch (IllegalArgumentException e) {
+                badPhoneRejected = true;
+            }
+            check("Invalid 10-digit phone rejected on self-registration", badPhoneRejected);
+        } catch (Exception e) {
+            failed++;
+            System.err.println("  [FAIL] Unexpected exception in Self-Registration test: " + e.getMessage());
         }
     }
 
@@ -390,6 +433,28 @@ public class TenantMarketplaceTest {
                 }
             }
             return null;
+        }
+
+        @Override
+        public boolean tenantEmailExists(String email) {
+            for (Tenant t : world.tenants.values()) {
+                if (t.getEmail() != null && t.getEmail().equalsIgnoreCase(email.trim())) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        @Override
+        public int createSelfRegisteredTenant(Tenant tenant) {
+            int nextId = 100;
+            while (world.tenants.containsKey(nextId)) {
+                nextId++;
+            }
+            tenant.setTenantId(nextId);
+            world.tenants.put(nextId, tenant);
+            world.tenantConnectionStatus.put(nextId, "PENDING");
+            return nextId;
         }
 
         @Override

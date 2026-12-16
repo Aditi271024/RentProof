@@ -38,7 +38,9 @@ public class TenantMarketplaceDAO {
         String sql = "SELECT tenant_id, property_id, room_id, full_name, email, phone, "
                 + "emergency_contact, permanent_address, id_proof_number, move_in_date, "
                 + "move_out_date, monthly_rent, security_deposit, tenant_status, created_at "
-                + "FROM tenants WHERE LOWER(email) = LOWER(?) AND phone = ?";
+                + "FROM tenants WHERE LOWER(email) = LOWER(?) AND phone = ? "
+                + "ORDER BY CASE WHEN tenant_status = 'Active' THEN 0 "
+                + "WHEN tenant_status = 'Pending' THEN 1 ELSE 2 END, tenant_id DESC LIMIT 1";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -51,6 +53,53 @@ public class TenantMarketplaceDAO {
             }
         }
         return null;
+    }
+
+    /**
+     * Checks whether a tenant record already exists for the given email address.
+     */
+    public boolean tenantEmailExists(String email) throws SQLException {
+        String sql = "SELECT 1 FROM tenants WHERE LOWER(email) = LOWER(?) LIMIT 1";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, email.trim().toLowerCase(Locale.ROOT));
+            try (ResultSet rs = pstmt.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    /**
+     * Inserts a self-registered tenant profile without an assigned property/room yet
+     * (tenant_status='Pending', connection_status='PENDING').
+     */
+    public int createSelfRegisteredTenant(Tenant tenant) throws SQLException {
+        String sql = "INSERT INTO tenants "
+                + "(landlord_id, property_id, room_id, full_name, email, phone, "
+                + "emergency_contact, permanent_address, id_proof_number, move_in_date, "
+                + "monthly_rent, security_deposit, tenant_status, connection_status) "
+                + "VALUES (NULL, NULL, NULL, ?, ?, ?, ?, ?, ?, NULL, NULL, 0.00, 'Pending', 'PENDING')";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            pstmt.setString(1, tenant.getFullName().trim());
+            pstmt.setString(2, tenant.getEmail().trim().toLowerCase(Locale.ROOT));
+            pstmt.setString(3, tenant.getPhone().trim());
+            pstmt.setString(4, tenant.getEmergencyContact() != null ? tenant.getEmergencyContact().trim() : null);
+            pstmt.setString(5, tenant.getPermanentAddress() != null ? tenant.getPermanentAddress().trim() : null);
+            pstmt.setString(6, tenant.getIdProofNumber() != null ? tenant.getIdProofNumber().trim() : null);
+
+            if (pstmt.executeUpdate() > 0) {
+                try (ResultSet keys = pstmt.getGeneratedKeys()) {
+                    if (keys.next()) {
+                        int generatedId = keys.getInt(1);
+                        tenant.setTenantId(generatedId);
+                        return generatedId;
+                    }
+                }
+            }
+            throw new SQLException("Tenant registration did not return a generated tenant ID.");
+        }
     }
 
     /**

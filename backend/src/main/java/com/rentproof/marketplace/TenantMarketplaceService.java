@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -31,6 +32,11 @@ public class TenantMarketplaceService {
     public static final String SORT_RENT_DESC = "RENT_DESC";
     public static final String SORT_NAME_ASC = "NAME_ASC";
     public static final String SORT_VACANT_DESC = "VACANT_DESC";
+
+    private static final Pattern EMAIL_PATTERN = Pattern.compile(
+            "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
+    );
+    private static final Pattern PHONE_PATTERN = Pattern.compile("^[6-9][0-9]{9}$");
 
     private final TenantMarketplaceDAO marketplaceDAO;
     private final ConnectionRequestService connectionRequestService;
@@ -56,6 +62,51 @@ public class TenantMarketplaceService {
             throw new IllegalArgumentException("Registered phone number is required.");
         }
         return marketplaceDAO.findTenantByEmailAndPhone(email, phone);
+    }
+
+    /**
+     * Registers a new unassigned tenant profile (Pending / PENDING) with validated contact info.
+     */
+    public Tenant registerTenant(String fullName,
+                                 String email,
+                                 String phone,
+                                 String emergencyContact,
+                                 String permanentAddress,
+                                 String idProofNumber) throws SQLException {
+        if (fullName == null || fullName.trim().length() < 3) {
+            throw new IllegalArgumentException("Tenant full name must be at least 3 characters long.");
+        }
+        if (email == null || !EMAIL_PATTERN.matcher(email.trim()).matches()) {
+            throw new IllegalArgumentException("Invalid email address format (e.g. tenant@domain.com).");
+        }
+        if (phone == null || !PHONE_PATTERN.matcher(phone.trim()).matches()) {
+            throw new IllegalArgumentException("Phone number must be a valid 10-digit mobile number.");
+        }
+        if (emergencyContact != null && !emergencyContact.trim().isEmpty()
+                && !PHONE_PATTERN.matcher(emergencyContact.trim()).matches()) {
+            throw new IllegalArgumentException("Emergency contact must be a valid 10-digit mobile number.");
+        }
+
+        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+        if (marketplaceDAO.tenantEmailExists(normalizedEmail)) {
+            throw new IllegalArgumentException("A tenant account with this email already exists. Please login instead.");
+        }
+
+        Tenant tenant = new Tenant();
+        tenant.setFullName(fullName.trim());
+        tenant.setEmail(normalizedEmail);
+        tenant.setPhone(phone.trim());
+        tenant.setEmergencyContact(emergencyContact != null && !emergencyContact.trim().isEmpty()
+                ? emergencyContact.trim() : null);
+        tenant.setPermanentAddress(permanentAddress != null && !permanentAddress.trim().isEmpty()
+                ? permanentAddress.trim() : null);
+        tenant.setIdProofNumber(idProofNumber != null && !idProofNumber.trim().isEmpty()
+                ? idProofNumber.trim() : null);
+        tenant.setSecurityDeposit(0.0);
+        tenant.setTenantStatus("Pending");
+
+        marketplaceDAO.createSelfRegisteredTenant(tenant);
+        return tenant;
     }
 
     /**
